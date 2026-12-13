@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小禾 · 协助对话</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #242622;
+  --muted: #626861;
+  --line: #e7e9e5;
+  --subtle: #f3f4f1;
+  --accent: #37584a;
+  --gutter: clamp(18px, 4vw, 32px);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--ink); font: 15px/1.65 system-ui, -apple-system, "PingFang SC", sans-serif; }
+h1, h2, p, figure { margin: 0; }
+button, input, select { color: inherit; font: inherit; }
+button, select { cursor: pointer; }
+button { border: 0; background: transparent; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+button:disabled { opacity: .45; cursor: default; }
+small, .sub { font-size: 12px; color: var(--muted); }
+
+main {
+  height: 100dvh;
+  max-width: 700px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px var(--gutter);
+}
+.avatar { width: 32px; height: 32px; display: grid; place-items: center; color: var(--accent); flex: none; }
+h1 { font-size: 19px; line-height: 1.3; font-weight: 680; }
+.header-actions { margin-left: auto; display: flex; gap: 4px; }
+.header-actions button, .view-head button { min-height: 36px; padding: 6px 9px; border-radius: 8px; color: var(--muted); font-size: 12px; }
+.header-actions button:hover, .view-head button:hover { background: var(--subtle); color: var(--ink); }
+.header-actions .model-button { color: var(--accent); }
+.task {
+  margin: 0 var(--gutter);
+  padding: 10px 0;
+  border-block: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+.task strong { font-weight: 640; }
+.badge { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 12px; color: var(--muted); }
+.badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #719083; }
+
+#chat { overflow: auto; flex: 1; min-height: 0; padding: 21px var(--gutter) 12px; overscroll-behavior: contain; }
+.entry { margin-bottom: 23px; }
+.entry.user { margin-left: auto; width: fit-content; max-width: 84%; }
+.entry.user .name { text-align: right; padding-right: 3px; }
+.name { display: block; margin-bottom: 5px; }
+.bubble { overflow-wrap: anywhere; }
+.bubble-copy { white-space: pre-line; line-height: 1.72; }
+.user .bubble { padding: 8px 13px; border-radius: 14px; background: var(--subtle); }
+.capture { margin-top: 12px; width: min(100%, 320px); }
+.capture img, .view-image { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: var(--subtle); border-radius: 10px; }
+.capture figcaption { margin-top: 5px; font-size: 11px; color: var(--muted); }
+.message-tools { display: flex; margin: 5px 0 0 -5px; }
+.view-link { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 8px; color: var(--muted); }
+.view-link:hover, .view-link:focus-visible { background: var(--subtle); color: var(--accent); }
+.view-link svg { width: 18px; height: 18px; }
+.card { margin-top: 10px; font-size: 13px; }
+.card p + p { margin-top: 6px; }
+.actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.card p + .actions { margin-top: 8px; }
+.actions button { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; background: #fff; }
+.actions button:hover { background: var(--subtle); }
+.actions button.primary { border-color: #b9c6bd; color: var(--accent); font-weight: 600; }
+
+footer { padding: 5px var(--gutter) max(12px, env(safe-area-inset-bottom)); }
+#composer { border: 1px solid var(--line); border-radius: 18px; padding: 8px 10px 8px 12px; box-shadow: 0 3px 12px #24262209; }
+#reply { display: block; width: 100%; min-height: 36px; padding: 4px 2px; border: 0; background: transparent; }
+#reply::placeholder { color: var(--muted); }
+.composer-tools { display: flex; align-items: center; gap: 6px; padding-top: 4px; }
+.composer-tools label { min-width: 0; display: flex; align-items: center; gap: 4px; }
+.composer-tools button, .composer-tools select { font-size: 12px; min-height: 32px; border-radius: 8px; }
+.composer-tools select { max-width: 100%; padding: 3px 4px; border: 1px solid var(--line); background: #fff; }
+#example { color: var(--muted); white-space: nowrap; padding: 4px 5px; }
+#example:hover { background: var(--subtle); }
+.composer-tools .send { margin-left: auto; flex: none; padding: 4px 12px; background: var(--accent); color: #fff; }
+.pending { margin: 0 0 5px 4px; color: var(--muted); font-size: 12px; }
+
+dialog { width: min(calc(100% - 28px),430px); max-height: 90dvh; border: 1px solid var(--line); border-radius: 16px; padding: 16px; color: var(--ink); box-shadow: 0 12px 36px #24262226; }
+dialog::backdrop { background: #24262259; }
+.view-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.view-head h2 { font-size: 17px; }
+.view-meta { margin-top: 8px; }
+.model-fields { display: grid; gap: 10px; margin-top: 14px; }
+.model-fields label { display: grid; gap: 4px; font-weight: 600; }
+.model-fields input { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-weight: 400; }
+.model-fields .hint { font-weight: 400; }
+.model-feedback { min-height: 1.55em; color: var(--accent); white-space: pre-line; }
+.model-feedback[data-error="true"] { color: #933e2c; }
+@media (max-width: 365px) {
+  .composer-tools label .sub { display: none; }
+  .composer-tools select { max-width: 120px; }
+}
+</style>
+<main>
+<header><div class="avatar" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="7" width="16" height="13" rx="5"/><path d="M12 7V3M8 13h2m4 0h2m-6 4h4" stroke-linecap="round"/></svg></div><div><h1>小禾</h1><div class="sub">家务助手 · <span id="mode-label">规则演示</span></div></div><div class="header-actions"><button class="model-button" id="open-model">模型接入</button><button class="reset" id="reset">重新演示</button></div></header>
+<div class="task"><strong>整理卧室毛巾</strong><span class="badge" id="status">等待指导</span></div>
+<div id="chat" role="log" aria-label="协助对话" aria-live="polite"></div>
+<footer>
+  <p id="pending" class="pending" role="status" hidden>小禾正在理解这条指导…</p>
+  <form id="composer">
+    <input id="reply" aria-label="给小禾的指导" placeholder="给小禾发消息…" maxlength="200" required>
+    <div class="composer-tools">
+      <button type="button" id="example">试试一句指导</button>
+      <label><span class="sub">演示结果</span><select id="outcome" aria-label="演示结果"><option value="ok">顺利完成</option><option value="fail">首次执行受阻</option></select></label>
+      <button class="send" id="send">发送</button>
+    </div>
+  </form>
+</footer>
+</main>
+<dialog id="robot-view" aria-labelledby="view-title">
+<div class="view-head"><div><h2 id="view-title">机器人实时视角</h2><p class="sub">模拟画面 · 未连接摄像头</p></div><form method="dialog"><button>关闭</button></form></div>
+<img class="view-image" id="view-image" alt="">
+<p class="sub view-meta" id="view-meta"></p>
+</dialog>
+<dialog id="model-dialog" class="model-panel" aria-labelledby="model-title">
+<div class="view-head"><div><h2 id="model-title">模型接入</h2><p class="sub" id="model-mode">当前使用本地规则</p></div><form method="dialog"><button>关闭</button></form></div>
+<form id="model-form" class="model-fields" autocomplete="off">
+<label>API 地址<input id="base-url" type="url" value="https://api.kimi.com/coding/v1" required maxlength="500" spellcheck="false">
+<span class="sub hint">默认使用 Kimi，也可以换成其他兼容服务。</span></label>
+<label>模型名称<input id="model-name" value="kimi-for-coding" required maxlength="180" spellcheck="false"></label>
+<label>API 密钥<input id="api-key" type="password" maxlength="2048" autocomplete="new-password" placeholder="仅保留在本次页面会话">
+<span class="sub hint" id="key-hint">无需密钥的本机服务可以留空。</span></label>
+<p class="sub">启用后，指导文字和当前任务上下文会发给配置的服务。照片留在本页，机器人动作仍为模拟。</p>
+<p class="model-feedback" id="model-feedback" role="status"></p>
+<div class="actions"><button type="submit" class="primary" id="activate-model" disabled>测试并启用</button><button type="button" id="use-rules">切回规则演示</button></div>
+</form>
+</dialog>
+<script src="xiaohe-chat.js"></script>
+</html>
