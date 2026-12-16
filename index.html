@@ -822,7 +822,232 @@ body,button,input,select,textarea{font-family:-apple-system,BlinkMacSystemFont,"
 #modal>form>button{font-size:var(--body);min-height:44px;padding:10px 16px}
 .conversation-popover>button,.popover-actions button{font-size:var(--body);line-height:1.5}
 
-</style></head><body><div id="viewport"><svg class="symbols" aria-hidden="true"><defs>
+
+/* The composer has the same controls in new, task and archived conversations. */
+#modal .chat-input-row,#modal .direct-chat-panel .chat-input-row{grid-template-columns:minmax(0,1fr) auto auto}
+#modal .chat-input-row:has(.chat-microphone),#modal .direct-chat-panel .chat-input-row:has(.chat-microphone){grid-template-columns:auto minmax(0,1fr) auto auto}
+#modal .chat-input-row button{margin:0;padding:8px 10px}
+#modal .chat-input-row .chat-microphone{padding:7px;width:34px;min-width:34px}
+#modal .chat-input-row .chat-plus{width:40px;min-width:40px;padding:4px!important}
+#modal .chat-add-menu{gap:8px;padding:0 0 12px;flex-wrap:wrap}
+#modal .chat-add-menu button{min-height:44px;padding:10px 16px;margin:0;font-size:var(--body)}
+#modal .remember-choice{display:flex;align-items:center;gap:8px;min-height:28px}
+#modal .remember-choice input[type=checkbox]{width:18px;height:18px;flex:none;margin:0;accent-color:#609b80}
+</style>
+<style id="family-style">
+:root{--family-deep:#285a48;--family-light:#eaf3ed;--family-paper:#f5f8f5;--family-stroke:#d9e5dc}
+.family-icon{display:inline-block;vertical-align:middle;width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.family-avatar{display:inline-grid;place-items:center;box-sizing:border-box;width:33px;height:33px;border-radius:50%;font-size:13px;font-weight:600;line-height:1;background:#d7e9df;color:#285a47;flex:none}
+.family-avatar[data-person=alex]{background:#e8e4f1;color:#65537d}.family-avatar[data-person=robot]{background:#e7eee9;color:#325d4a}.family-avatar svg{width:23px;height:23px}
+#app .family-map-entry{appearance:none;display:flex;align-items:center;text-align:left;gap:11px;width:100%;min-width:0;color:var(--ink);cursor:pointer;font:inherit}
+#notice:not(:empty){bottom:calc(92px + env(safe-area-inset-bottom));width:max-content;max-width:min(350px,calc(100vw - 44px));text-align:center}
+.family-map-entry small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .family-map-entry{margin:0 16px 5px;width:calc(100% - 32px);flex:none;padding:5px 0;min-height:40px;background:transparent;border:0;border-block:1px solid var(--family-stroke);border-radius:0;font-size:13px}
+.family-map-entry>.family-icon:first-child{color:var(--family-deep);width:18px}.family-map-entry small{margin-left:auto}.family-map-entry>.family-icon:last-child{width:14px}
+#app .family-plan-pin,.family-minimap .family-plan-pin{position:absolute;transform:translate(-50%,-50%);z-index:3;margin:0;border:2px solid white;padding:0;display:grid;place-items:center;width:27px;height:27px;min-height:0;border-radius:50% 50% 50% 7px;background:#39725c;color:white;box-shadow:0 1px 4px #254a353d;cursor:pointer}
+#app .family-plan-pin .family-icon,.family-minimap .family-plan-pin .family-icon{width:14px;height:14px}.family-minimap .family-plan-pin.selected{outline:3px solid #507f64;outline-offset:3px}
+#modal[open]:has(.family-panel){padding:0;overflow:hidden;background:white}.family-panel{height:100%;width:100%;display:flex;flex-direction:column;min-height:0;color:var(--ink);font-size:14px;line-height:1.5}
+#modal .family-panel>header{display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--family-stroke);background:white;flex:none;min-height:55px}.family-panel>header h2{text-align:center;overflow-wrap:anywhere}
+#modal .family-panel button{margin:0;cursor:pointer;font:inherit;line-height:1.4;color:var(--family-deep);background:var(--family-light);border:0;border-radius:10px;padding:9px 12px;min-height:42px}#modal .family-panel button:disabled{opacity:.48;cursor:default}
+#modal .family-panel>header button{width:auto;min-width:38px;min-height:38px;padding:7px 9px;display:grid;place-items:center;background:transparent;font-size:13px}.family-panel header .family-icon{width:21px;height:21px}
+#modal .family-panel button.family-primary{background:var(--family-deep);color:white}#modal .family-panel button.family-plain{background:transparent}.family-panel [hidden]{display:none!important}
+.family-scroll,.family-chat-log{overflow-y:auto;overscroll-behavior:contain;min-height:0;flex:1;scrollbar-width:thin;padding:16px 16px max(18px,env(safe-area-inset-bottom));overflow-wrap:anywhere}
+.family-panel .family-section-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 0 8px}.family-panel h3{font-size:15px;font-weight:550;margin:0}.family-panel p{margin:0}.family-panel small,.family-muted{color:var(--muted);font-size:12px}
+.family-status{display:flex;align-items:center;gap:8px;padding:7px 16px;background:var(--family-paper);color:var(--muted);font-size:12px;min-height:32px;flex:none}.family-status::before{content:'';width:7px;height:7px;flex:none;border-radius:50%;background:#8b9b91}.family-status.live::before{background:#397457}
+.family-chat-log{background:#f7f9f6;padding:12px 14px 16px}.family-day{text-align:center;color:var(--muted);font-size:11px;margin:5px 0 14px}.family-msg{display:flex;align-items:flex-start;gap:8px;margin:0 0 14px}.family-msg.self{flex-direction:row-reverse}.family-msg-body{display:grid;justify-items:start;max-width:80%;min-width:0;gap:3px}.family-msg.self .family-msg-body{justify-items:end}.family-msg .family-bubble{padding:9px 12px;border:1px solid var(--family-stroke);border-radius:4px 13px 13px 13px;background:white;white-space:pre-wrap;overflow-wrap:anywhere}.family-msg.self .family-bubble{background:#deede4;border-color:#d5e5da;border-radius:13px 4px 13px 13px}.family-msg .family-avatar{width:30px;height:30px;font-size:12px}
+#modal .family-panel button.family-record-card{width:100%;min-width:min(195px,100%);display:grid;grid-template-columns:32px minmax(0,1fr) 14px;align-items:center;gap:8px;padding:11px;text-align:left;border:1px solid #cbded1;border-radius:12px;background:#fff;color:var(--ink)}.family-card-icon{width:32px;height:36px;border-radius:8px;display:grid;place-items:center;background:var(--family-light);color:var(--family-deep)}.family-record-card strong,.family-list-row strong{display:block;font-weight:550;font-size:14px}.family-record-card small{display:block;font-size:11px}.family-record-card>.family-icon{width:14px}
+.family-composer{padding:8px 12px max(10px,env(safe-area-inset-bottom));border-top:1px solid var(--family-stroke);flex:none;background:white}.family-compose-line{display:flex;align-items:flex-end;gap:6px}.family-panel .family-compose-line textarea{margin:0;flex:1;min-width:0;resize:none;height:43px;min-height:43px;max-height:92px;font-size:16px;padding:9px 10px;border:1px solid var(--family-stroke);border-radius:11px}.family-compose-line button{flex:none}.family-compose-line .family-icon{width:17px}.family-chat-tools{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 8px}.family-sys{text-align:center;font-size:12px;color:var(--muted);margin:8px 0 14px!important}
+.family-list{border:1px solid var(--family-stroke);border-radius:13px;overflow:hidden;background:white}.family-list>*+*{border-top:1px solid var(--family-stroke)!important}#modal .family-panel .family-list-row,#app .week-records button.family-history-open{display:flex;align-items:center;gap:10px;text-align:left;width:100%;background:white;border:0;border-radius:0;color:var(--ink);padding:11px 12px}.family-list-row>div{flex:1;min-width:0}.family-list-row small{display:block;overflow-wrap:anywhere}.family-list-row>.family-icon:last-child{width:15px;color:#6b8779}
+.family-panel .family-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.family-panel .family-actions>button{flex:1}.family-panel .family-field{display:block;margin:0 0 12px}.family-panel .family-field>span{display:block;font-size:13px;margin:0 0 5px}.family-panel .family-field :is(input,textarea,select){margin:0;padding:10px 11px;width:100%;border:1px solid #cbdbd1;border-radius:9px;font-size:16px;color:var(--ink);background:white;box-sizing:border-box}.family-panel textarea{resize:vertical}.family-panel .family-summary{padding:13px;background:var(--family-paper);border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.family-minimap{position:relative;margin:0 auto 10px;aspect-ratio:382/480;width:min(100%,205px);background:#f2f6f2;border-radius:10px;isolation:isolate;touch-action:manipulation}.family-minimap>img{position:absolute;inset:5.8% 3% 7%;width:94.4%;height:87.2%;pointer-events:none}.family-minimap .family-room-label{position:absolute;transform:translate(-50%,-50%);font-size:9px;color:#536858;pointer-events:none}.family-minimap.editable{cursor:crosshair}.family-minimap.editable .family-plan-pin{pointer-events:none}.family-minimap .family-cross{position:absolute;transform:translate(-50%,-50%);width:17px;height:17px;background:var(--family-deep);border:3px solid white;outline:2px solid var(--family-deep);border-radius:50%;pointer-events:none}
+.family-panel .family-tabs{display:flex;border-bottom:1px solid var(--family-stroke);gap:16px;margin-bottom:10px}#modal .family-panel .family-tabs button{background:none;border-radius:0;padding:8px 2px;color:var(--muted)}#modal .family-panel .family-tabs [aria-pressed=true]{border-bottom:2px solid var(--family-deep);color:var(--family-deep)}
+.family-activity{padding:10px 0;display:flex;align-items:flex-start;gap:10px;border-bottom:1px solid var(--family-stroke)}.family-activity p{overflow-wrap:anywhere}.family-activity small{display:block}.family-alert:not(:empty){margin:8px 0;padding:8px 10px;border-radius:8px;color:#79461d;background:#fbf0df;font-size:13px}.family-invite{display:flex;flex-direction:column;gap:8px}.family-invite a{color:var(--family-deep);text-decoration:underline}.family-invite input{width:100%;margin:0;font-size:14px}
+#app .week-records li:has(.family-history-open){display:block;padding:0}#app .week-records button.family-history-open{padding:10px 0;min-height:50px;cursor:pointer;font:inherit}#app .family-history-open>div{flex:1;min-width:0}#app .family-history-open>.family-icon:last-child{width:14px;color:var(--muted)}
+#app .family-task-item{display:grid;gap:4px;text-align:left;padding:13px 16px;background:var(--family-paper);color:var(--ink);border:1px solid var(--family-stroke);border-radius:14px;cursor:pointer;font:inherit}#app .family-task-item strong{font-size:14px;font-weight:550}#app .family-task-item small{font-size:12px;color:var(--muted)}
+@media(max-width:375px){.family-scroll{padding-inline:12px}.family-msg-body{max-width:79%}.family-composer{padding-inline:9px}}
+#modal .family-panel .chat-history-shell{display:flex;flex-direction:column;flex:1;min-height:0;background:#f7f9f6}
+#modal .family-panel .chat-history-rail button{width:17px;height:11px;min-height:0;border-radius:2px;padding:0;background:transparent}
+#modal .family-panel .family-system-link{display:block;margin:6px auto 14px;min-height:28px;padding:4px 10px;font-size:12px;background:transparent;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+#modal .family-panel .family-minimap .family-plan-pin{position:absolute;width:25px;height:25px;min-height:0;border-radius:50% 50% 50% 7px;padding:0;border:2px solid white;background:var(--family-deep);color:white;display:grid;place-items:center}
+#modal .family-panel .family-compose-line{display:flex;gap:6px}
+#modal .family-panel .family-compose-line .chat-microphone{width:30px;min-width:30px;padding:5px 3px;background:transparent}
+#modal .family-panel .family-compose-line .chat-microphone svg{width:16px;height:18px}
+#modal .family-panel .family-compose-line textarea{width:auto;flex:1;min-width:0}
+#modal .family-panel .chat-history-rail button i{pointer-events:none}
+.family-history-note{display:block;color:var(--family-deep)}
+.family-add-member{margin-top:8px;border-top:1px solid var(--family-stroke);padding:10px 0}.family-add-member summary{padding:8px 0;color:var(--family-deep);cursor:pointer}.family-add-member form{padding-top:8px}
+#app .family-plan-pin[data-editor],#modal .family-plan-pin[data-editor]{z-index:6;outline:2px solid #7c6697;outline-offset:2px}
+.family-plan-pin[data-editor]::after{content:attr(data-editor);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font:500 10px/1.4 -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;white-space:nowrap;color:#4d3c63;background:#f1edf6;border:1px solid #d8cce3;border-radius:6px;padding:2px 5px;pointer-events:none}
+#modal .family-panel button:focus-visible,#app .group-add:focus-visible,#app .family-map-entry:focus-visible{outline:2px solid #5c8974;outline-offset:1px}
+#modal .family-panel>header button:focus:not(:focus-visible){outline:0}
+#app .group-feed,.task-helps{display:grid;gap:12px;padding:4px 16px 24px;align-content:start}
+#app button.thread-card{appearance:none;display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:#fff;border:1px solid #dce8e1;color:#20382f;border-radius:16px;width:100%;padding:15px 13px;line-height:1.45;cursor:pointer;font:inherit}
+#app button.thread-card:active{background:#edf5ef}
+.thread-symbol{position:relative;width:38px;height:38px;display:grid;place-items:center;background:#e7f3ec;color:#29604b;border-radius:13px}
+.thread-symbol svg{width:22px;height:22px}
+.thread-copy,.thread-meta{display:grid;gap:5px;min-width:0;overflow-wrap:anywhere}
+#app .thread-copy strong{font-size:15px;font-weight:500}
+#app .thread-card small,#app .thread-state{font-size:12px;color:#63756e;line-height:1.45}
+.thread-meta{justify-items:end}
+#app .thread-state{border-radius:7px;padding:2px 8px;color:#30604c;background:#e5f3eb}
+#app .thread-state.asking{background:#fff3dc;color:#89511c}
+#app button.thread-card.resolved{background:#f6f7f7;border-color:#edf0ef;color:#6a736f}
+#app .resolved :is(.thread-state,.thread-symbol){background:#e9edeb;color:#686f6c}
+.group-nav.has-news{position:relative}
+.thread-symbol.new::after,.group-nav.has-news::after{content:'';width:8px;height:8px;background:#d97642;border:2px solid white;border-radius:50%;position:absolute;top:-2px;right:-2px}
+.group-nav.has-news::after{top:3px;right:20%}
+#app .group-members{display:flex;align-items:center;justify-content:center;gap:5px;background:transparent;color:#365d4b;padding:6px 0 6px 12px;min-height:40px;font-size:14px;border:0;cursor:pointer}
+#app .group-members svg{width:20px}
+#app .task-library{border:1px solid var(--family-stroke);border-radius:14px;min-width:0;overflow:hidden}
+#app .task-library>summary{font-size:14px;line-height:22px;padding:13px 16px;cursor:pointer}
+#app .task-library .task-helps{padding:0 9px 12px;gap:8px}
+#app .legacy-active,#app .task-library :is(.pending-conversations,.conversation-note){display:none!important}
+#app .extra-finished{display:block;padding:0 0 8px}
+.thread-top{padding:10px 16px 8px;border-bottom:1px solid #e4ece6;max-height:28%;overflow:auto;flex:none}
+.thread-summary,.thread-actions,.thread-choice{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:#63756e}
+.thread-summary strong{color:#235740;font-weight:500}
+.thread-summary small{width:100%;overflow-wrap:anywhere}
+.thread-actions{padding-top:6px}
+#modal .family-panel .thread-actions button,#modal .family-panel .family-chat-tools button{padding:6px 10px;min-height:34px;font-size:13px;width:auto}
+.thread-choice{justify-content:flex-end;padding:4px 0 10px}
+#modal .family-panel .thread-choice button{width:auto;min-height:38px}
+#modal .family-panel .family-composer{display:flex;flex-direction:column;gap:4px;max-height:55%;overflow:auto;margin:0}
+#modal .family-panel .family-compose-line button{width:auto;min-width:34px;padding:8px;display:grid;place-items:center}
+#modal .family-panel .family-compose-line textarea{width:0;flex:1;padding:9px 7px}
+#modal .family-panel .family-compose-line .thread-at{font-size:18px}
+#modal .family-panel .family-chat-tools{max-height:160px;overflow:auto}
+#modal .family-panel .family-chat-tools :is(textarea,input){width:100%;font-size:16px}
+#modal .quick-privacy{font-size:12px;color:#315545;padding:3px 5px;margin:0 0 6px;border-radius:7px;width:auto;background:#f0f6f3}
+.thread-toast{position:absolute;bottom:18%;left:16px;right:16px;background:#244a39;color:white;font-size:14px;border-radius:12px;padding:14px;z-index:100}
+#modal[open].map-task-popup:has(.family-panel){height:min(670px,calc(var(--phone-height) - 86px));padding:0}
+#app .task-planned{display:grid;gap:12px;margin-block:10px 16px}
+#app .task-pin[hidden],#app [data-name="任务 / 计划条目"][hidden]{display:none!important}
+#modal .family-panel .family-chat-tools:has(.family-minimap){max-height:210px}
+#modal .family-panel .family-chat-tools .family-minimap{flex:0 0 60%;margin:4px 20%}
+#modal .family-panel .family-chat-tools .family-minimap .family-plan-pin{padding:0;min-height:25px;width:25px}
+#modal .family-panel .thread-actions button{font-size:12px}
+#modal .family-panel .thread-top{padding-top:11px}
+#modal .family-panel>header button:focus:not(:focus-visible){outline:none}
+#app .thread-card[hidden]{display:none}
+#app .group-feed{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+
+/* Family chat timeline and task picker */
+.family-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+#app .group-screen{--dock-height:calc(136px + max(9px, env(safe-area-inset-bottom)))}
+#app .group-screen .screen-content{background:#f5f8f6;padding:0!important;margin-bottom:var(--dock-height);scroll-padding:12px;scrollbar-width:none}
+#app .card-mentions{display:flex;flex-wrap:wrap;gap:3px;max-width:43%;min-width:0}
+#app .mention-tag.mine-tag{background:#28644f;color:white}
+#app .mention-tag{border-radius:6px;background:#e1e5e4;color:#58635f;font-size:11px;line-height:16px;padding:2px 5px;overflow-wrap:anywhere}
+#modal .family-panel .thread-top{display:flex;align-items:center;gap:7px}
+#modal .family-panel .thread-top .summary-button{flex:1;min-width:0;overflow-wrap:anywhere}
+#modal .family-panel .thread-actions{flex:none;padding:0;flex-direction:column;gap:4px}
+#modal .thread-actions:empty{display:none}
+
+#app .group-feed{display:flex;flex-direction:column;gap:20px;padding:16px 14px 22px}
+.group-message{display:flex;align-items:flex-start;gap:9px;min-width:0}
+.group-message.mine,.mine .group-author{flex-direction:row-reverse}
+.group-message .family-avatar{width:35px;height:35px;font-size:14px;margin-top:1px}
+.group-message .family-avatar[data-person=robot]{background:#deece4}
+.group-message-body{width:calc(100% - 82px);min-width:0;max-width:304px}
+.group-author{display:flex;align-items:baseline;gap:8px;margin:0 2px 5px;color:#465b52;font-size:13px;line-height:18px;overflow-wrap:anywhere}
+.group-author time{color:#74867e;font-size:11px;flex:none}
+#app .dock-selection button.thread-card,#app .group-feed button.thread-card{display:flex;flex-direction:column;align-items:stretch;gap:8px;border-radius:4px 15px 15px 15px;box-shadow:0 1px 2px #244e3710;padding:12px 14px;border-color:#e3ebe5}
+#app .dock-selection button.thread-card,#app .group-feed .mine button.thread-card{background:#cee3da;border-color:#c5ddd1;border-radius:15px 4px 15px 15px}
+#app .dock-selection button.thread-card.resolved,#app .group-feed .group-message button.thread-card.resolved{background:#e9edeb;border-color:#e5eae7;box-shadow:none}
+#app .group-feed .group-message .thread-card:active{filter:brightness(.965)}
+.group-card-head,.group-card-sub{display:flex;align-items:center;gap:7px;line-height:1.45}
+#app .group-card-head strong{font-size:15px;font-weight:500;flex:1;min-width:0;overflow-wrap:anywhere}
+#app .group-card-head .thread-state{flex:none;font-size:11px;padding:3px 7px}
+#app .group-feed .mine .thread-state{background:#ffffff91;color:#305949}
+#app .group-feed .resolved .thread-state{background:#dde3df;color:#68726e}
+.group-card-sub{font-size:12px;color:#5e7368}
+.group-card-sub .family-icon{width:15px;height:15px}
+.group-card-sub .family-icon:last-child{margin-left:auto}
+#app .group-feed [data-unread] .thread-state:before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#d17a32;margin:0 4px 2px 0}
+#app .group-dock{position:absolute;left:0;right:0;bottom:0;height:var(--dock-height);padding:10px 16px 0;box-sizing:border-box;background:#fff;border-top:1px solid #e1eae5;z-index:3}
+#app .group-add{width:100%;height:44px;display:flex;gap:7px;align-items:center;justify-content:center;border:0;border-radius:14px;background:#eaf3ee;color:#244f3e;font-size:15px;cursor:pointer}
+#app .group-add:active{background:#cee3da}
+#modal[open]:has(.send-sheet){display:flex;flex-direction:column;justify-content:flex-end;background:#17362850;border:0;box-shadow:none}
+#modal .send-sheet{background:white;height:auto;max-height:88%;border-radius:22px 22px 0 0;overflow:hidden}
+#modal .send-sheet[data-family-view=pick]{height:min(650px,84%)}
+#modal .send-sheet .family-scroll{flex:1 1 auto;padding:14px 16px 20px}
+#modal .send-sheet header{padding:10px 12px 6px;border-bottom:0}
+#modal .send-sheet .pick-search{flex:none;margin:6px 16px 0;width:calc(100% - 32px);height:43px;border:0;background:#f1f5f2;border-radius:13px;padding:9px 14px;font-size:16px}
+.send-sheet .family-scroll>h3{margin:2px 0 8px;color:#476456;font-size:13px}
+.send-sheet .family-list+h3{margin-top:20px}
+#modal .send-sheet .family-list-row{border-radius:0;gap:6px;min-height:58px}
+#modal .send-sheet .family-list-row:active{background:#ecf4ef}
+#modal .send-sheet .family-list-row small:empty{display:none}
+.send-title{display:grid;gap:5px;margin-bottom:16px}
+.send-title strong{font-size:17px;font-weight:550}
+#modal .send-sheet .send-result{background:#f2f6f3;padding:10px 12px;font-size:13px;margin-bottom:14px;border-radius:10px}
+#modal .send-sheet textarea{width:100%;min-height:100px;resize:vertical;font-size:16px;line-height:1.5;padding:12px;border:1px solid var(--family-stroke);border-radius:12px;margin:2px 0 8px}
+.send-footer{padding:6px 16px max(18px,env(safe-area-inset-bottom))}
+#modal .send-footer button{width:100%;font-size:15px;min-height:46px}
+
+#app .group-screen .screen-content{overflow-anchor:none}
+#app .group-dock .jump-latest{position:absolute;bottom:calc(100% + 10px);right:16px;padding:9px 16px;color:#295341;background:white;box-shadow:0 2px 12px #1b382821;border-radius:20px;border:1px solid #dbe9e0;font-size:13px;cursor:pointer}
+#app .jump-latest[hidden]{display:none}
+#modal .send-sheet .plan-rows{border:1px solid #dbe8e0;border-radius:15px;overflow:hidden;margin:0 0 12px}
+#modal .send-sheet .plan-row{display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) 15px;gap:10px;text-align:left;width:100%;border-radius:0;background:white;font-size:14px;min-height:52px;padding:14px}
+#modal .send-sheet .plan-row+.plan-row{border-top:1px solid #e5ede8}
+#modal .send-sheet .plan-row .plan-key{color:#617269;font-size:13px}
+#modal .send-sheet .plan-row .plan-value{color:#192f26;text-align:right;overflow-wrap:anywhere;white-space:pre-wrap}
+#modal .send-sheet .plan-row .family-icon{width:15px;color:#83998e}
+#modal .send-sheet .plan-row[data-field=rule]{grid-template-columns:1fr 15px;gap:5px}
+#modal .send-sheet .plan-row[data-field=rule] .plan-value{grid-row:2;grid-column:1/-1;text-align:left;line-height:1.6}
+#modal .send-sheet .plan-row.modified,#modal .send-sheet .plan-row:active{background:#edf6ef}
+#modal .send-sheet .plan-row.modified .plan-key{color:#227755}
+#modal .send-sheet .plan-row:disabled{opacity:1}
+#modal .send-sheet .plan-editor{margin:0;padding:0;display:grid;gap:14px}
+#modal .send-sheet .plan-editor label{display:grid;gap:6px;color:#52685d;font-size:13px}
+#modal .send-sheet .plan-editor :is(input,select,textarea){border-radius:12px;border:1px solid #d8e5dc;margin:0;padding:11px 12px;font-size:16px;min-height:46px;min-width:0;width:100%;color:#193528;background:white;box-sizing:border-box}
+#modal .send-sheet .plan-editor :is(input,select,textarea):focus{outline:2px solid #61937a;outline-offset:-1px}
+#modal .send-sheet .send-footer{flex:none}
+
+#app .group-screen{--dock-height:calc(171px + max(9px,env(safe-area-inset-bottom)))}
+#app .group-screen:has(.dock-selection:not([hidden])){--dock-height:calc(177px + var(--preview-height,48px) + max(9px,env(safe-area-inset-bottom)))}
+#app .group-feed{gap:15px}
+#app .dock-selection button.thread-card,#app .group-feed button.thread-card{padding:12px 14px}
+#app .group-dock{padding:7px 14px}
+#app .group-dock .chat-composer{padding:0;margin:0;border:0;background:none;display:block}
+#app .group-dock .chat-input-row,#app .dock-tags,#app .dock-selection:not([hidden]){display:flex;align-items:center;gap:6px}
+#app .dock-tags{overflow:auto;scrollbar-width:none;margin-bottom:6px}
+#app .group-dock button{border:0;font:inherit;color:#24523f;background:#edf5f1;border-radius:12px;cursor:pointer;flex:none;font-size:14px}
+#app .dock-tags button,#app .dock-selection button{padding:6px 11px;white-space:nowrap;font-size:13px;height:31px}
+#app .dock-tags [aria-pressed=true],#app .group-dock button[type=submit]{background:#285a48;color:white}
+#app .dock-selection{margin-bottom:6px}
+#app .dock-selection button.thread-card{height:auto;width:calc(100% - 82px);max-width:304px;white-space:normal;text-align:left;padding:12px 14px}
+#app .dock-selection:not([hidden]){justify-content:flex-end}
+#app .dock-selection button:last-child{width:36px;height:36px}
+#app .dock-tags button{padding-inline:8px}
+#modal .family-panel .thread-actions button{min-height:34px;white-space:nowrap}
+#app .group-dock .chat-input-row button{padding:0;width:35px;height:40px;min-width:0;display:grid;place-items:center}
+#app .group-dock .chat-input-row button[type=submit]{width:51px}
+#app .group-dock .chat-input-row textarea{flex:1;min-width:0;min-height:40px;height:40px;resize:none;line-height:20px;padding:9px;border-radius:12px;border:1px solid #dce7df;box-sizing:border-box;font-size:16px}
+#app .group-dock .chat-microphone svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7}
+#app .group-dock .speech-status:not([hidden]){position:absolute;bottom:100%;left:14px;right:14px;background:#234736;color:white;padding:9px;border-radius:12px;font-size:13px}
+#modal .family-panel .summary-button{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:9px 12px}
+.summary-button .family-icon{flex:none}
+#modal .summary-button .pending-change{color:#246546}
+#modal .send-footer:has(.stage-task){display:flex;gap:8px}
+#modal .send-footer .stage-task{padding:6px;font-size:14px}
+.detail-title,.detail-values>div,.detail-log{display:flex;gap:14px;justify-content:space-between;align-items:baseline}
+.detail-title strong{font-size:19px;font-weight:550}
+.detail-title .thread-state{flex:none;padding:4px 9px;border-radius:9px;background:#e2f0e9;color:#285a48}
+.detail-progress{width:100%;height:8px;accent-color:#448869;margin:14px 0}
+.detail-values{background:#f4f8f6;border-radius:14px;padding:4px 14px}
+.detail-values>div{padding:12px 0;text-align:right}
+.detail-values small,.detail-log small{flex:none}
+.detail-values>div+div,.detail-log{border-top:1px solid #dee9e2}
+.detail-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 26px}
+.detail-log{justify-content:start;padding:12px 0;font-size:13px}
+.detail-log-title{padding-bottom:10px}
+.execution-date{font-size:12px;color:#456756;padding:6px 0}
+.detail-log small{font-variant-numeric:tabular-nums}
+.week-records li[hidden]{display:none!important}
+</style>
+</head><body><div id="viewport"><svg class="symbols" aria-hidden="true"><defs>
 <symbol id="washer" viewBox="0 0 24 24"><rect x="3" y="2" width="18" height="20" rx="3"/><path d="M3 7h18M6 4.5h2"/><circle cx="12" cy="14" r="4.8"/><path d="M8 14q2-2 4 0t4 0"/></symbol>
 <symbol id="done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m7.5 12 3 3 6-6"/></symbol>
 <symbol id="map" viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></symbol>
@@ -899,7 +1124,7 @@ body,button,input,select,textarea{font-family:-apple-system,BlinkMacSystemFont,"
                 家庭成员
               </p>
               <p style="word-break:break-word;position:absolute;font-family:&#x27;Noto Sans SC&#x27;,&#x27;Microsoft YaHei&#x27;,sans-serif;font-weight:400;line-height:20.153px;left:304.53px;color:#9898a8;font-size:12.316px;text-align:left;top:20.15px;white-space:nowrap" data-node-id="91:346">
-                2 位成员
+                3 位成员
               </p>
               <div style="position:absolute;left:359.39px;width:15.674px;height:15.674px;top:20.15px" data-node-id="91:347" data-name="Frame">
                 <img alt="" style="position:absolute;display:block;inset:0;max-width:none;width:100%;height:100%" data-asset="bbc7f7282ab1c42f" />
@@ -3130,6 +3355,7 @@ function showModalPage(){
 }
 function closeModalPage(next){
   if(!modal.open||modal.inert)return;
+  modal.dispatchEvent(new Event('panelclosing'));
   modal.inert=true;
   slidePage(modal,true,()=>{
     modal.close();
@@ -3151,8 +3377,11 @@ modal.addEventListener('submit',event=>{
   event.preventDefault();
   closeModalPage();
 });
-const settings={};try{Object.assign(settings,JSON.parse(localStorage.getItem('xiaoh-settings')||'{}'))}catch{}
-function save(){try{localStorage.setItem('xiaoh-settings',JSON.stringify(settings))}catch{}}
+const familyParams=new URLSearchParams(location.search);
+const localFamilyMember=/^(alex|max|member-[a-z0-9-]{8,90})$/.test(familyParams.get('as')||'')?familyParams.get('as'):'cathy';
+const personalStorageKey=familyParams.has('seat')?'xiaoh-settings-seat-'+familyParams.get('seat').slice(0,12):localFamilyMember==='cathy'?'xiaoh-settings':'xiaoh-settings-'+localFamilyMember;
+const settings={};try{Object.assign(settings,JSON.parse(localStorage.getItem(personalStorageKey)||'{}'))}catch{}
+function save(){try{localStorage.setItem(personalStorageKey,JSON.stringify(settings))}catch{}}
 function toast(s){clearTimeout(toastTimer);document.getElementById('notice').textContent=s;toastTimer=setTimeout(()=>document.getElementById('notice').textContent='',3000)}
 function clearTransitionScreen(){
  if(!transitionScreen)return;
@@ -3340,8 +3569,8 @@ const executionFields=
   '<label>执行日期<input type="date" name="date" required></label>'+
   '<label>开始时间<input type="time" name="time" value="16:00" required></label>'+
   '<label>重复<select name="repeat"><option>每天</option><option>工作日</option><option>每周</option></select></label>';
-function setupExecutionFields(plan){
-  const {mode,date,time,repeat}=modal.querySelector('form').elements;
+function setupExecutionFields(plan,form=modal.querySelector('form')){
+  const {mode,date,time,repeat}=form.elements;
   const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(Date.now());
   mode.value=plan?planMode(plan):'immediate';
   date.value=plan?.date||today;
@@ -3873,7 +4102,7 @@ function openGuidanceChat(card,title,back){
   const fresh=direct&&!conversationMeta[id];
   const messages=chatHistory[id]||[];
   openHelpPanel(fresh?'新建聊天':'与小禾对话','<p class="chat-topic"></p><div class="chat-log" role="log" aria-label="聊天记录"></div>'+
-    '<form class="chat-composer">'+(direct?'':'<label class="remember-choice"><input type="checkbox" name="remember">记住这条指导</label>')+
+    '<form class="chat-composer"><label class="remember-choice"><input type="checkbox" name="remember">记住这条指导</label>'+
     '<div class="chat-input-row"><textarea name="answer" rows="1" maxlength="200" aria-label="发给小禾的消息" placeholder="发给小禾…"></textarea>'+
     '<button type="submit" value="submit">发送</button></div></form>',{kind:direct?'chat-panel direct-chat-panel':'chat-panel',back});
   modal.querySelector('.chat-topic').textContent=title+' · 模拟对话';
@@ -3891,7 +4120,7 @@ function openGuidanceChat(card,title,back){
     resume.onclick=()=>{
       openGuidanceChat(card,title,back);
       modal.querySelector('textarea').value=draft;
-      if(!direct)modal.querySelector('[name=remember]').checked=remember;
+      modal.querySelector('[name=remember]').checked=remember;
     };
   };
   const log=modal.querySelector('.chat-log');
@@ -3927,6 +4156,9 @@ function openGuidanceChat(card,title,back){
     const time=Date.now();
     const sent={text:answer,from:'user',time};
     const response=demoHouseholdReply(card,answer,messages);
+    if(direct&&response.task&&!chatLinkedPlan(card)&&window.familyAssignment){
+      window.familyAssignment(composer,response.task,answer);return;
+    }
     const linkedBeforeReply=chatLinkedPlan(card);
     if(linkedBeforeReply&&!response.task&&!response.update&&!/进度|做到哪|怎么样了|还要多久|完成了吗|开始了吗|谢谢|你好|怎么|如何|[？?]/.test(answer))response.update={instructions:[linkedBeforeReply.instructions,answer].filter(Boolean).join('；')};
     const reply={text:response.text,from:'robot',time};
@@ -3942,7 +4174,8 @@ function openGuidanceChat(card,title,back){
     if(response.update)updateChatTask(card,response.update);
     if(composer.elements.remember?.checked){
       settings.habits ||= {};
-      settings.habits[id]={title,answer};
+      settings.habits[id]={title:conversationTitle(card),answer};
+      renderHabits();
       composer.elements.remember.checked=false;
     }
     save();
@@ -4394,7 +4627,7 @@ function taskOverview(){
     const states=[
       {state:'等待设备',value:2/3*100,label:'已完成 2 / 3 步',detail:'床单已放入洗衣机，等待洗涤结束'},
       {state:settings.paused?'已暂停':'执行中',value:70,label:'70%',detail:'客厅 → 厨房边柜'},
-      {state:'未开始',value:0,label:'0%',detail:'待完成 '+(plan.querySelectorAll('[data-name="任务 / 计划条目"]').length+plans.length)+' 项计划'}
+      {state:'未开始',value:0,label:'0%',detail:'待完成 '+((plan.querySelector('.task-planned')?.children.length??2)+plans.length)+' 项计划'}
     ];
     states.forEach((item,index)=>{
       const tile=tiles.querySelectorAll(':scope > .task-tile:not(.linked-task-tile)')[index];
@@ -4575,7 +4808,7 @@ function directChatCard(id){
   return card;
 }
 for(const [id,meta] of Object.entries(conversationMeta)){
-  if(meta.direct&&!meta.deleted&&chatHistory[id]?.length)chatCards.set(id,directChatCard(id));
+  if(meta.direct&&!meta.deleted)chatCards.set(id,directChatCard(id));
 }
 function registerDirectChat(card,text,time){
   const id=card.dataset.nodeId;
@@ -4684,13 +4917,13 @@ function setupSceneTabs(panel,screenId){
 }
 function renderConversations(){
   for(const screen of helpScreens){
-    const panel=screen.querySelector('.conversation-home');
+    const panel=screen.querySelector('.conversation-home')||(screen===helpScreens[0]?taskBody.querySelector('.conversation-home'):null);
     if(!panel)continue;
     const query=panel.querySelector('input').value.trim();
     const groups=panel.querySelector('.conversation-projects');
     const pending=panel.querySelector('[role="tabpanel"]');
     const scene=panel.querySelector('.scene-tabs [aria-selected="true"]').dataset.scene;
-    const matching=[...chatCards].filter(([id,card])=>!conversationMeta[id].deleted&&!isStoredChat(id)&&
+    const matching=[...chatCards].filter(([id,card])=>!conversationMeta[id].deleted&&!isStoredChat(id)&&(!panel.closest('.task-library')||!pendingCards.includes(card))&&
       (conversationTitle(card)+originalProblem(card)+(chatHistory[id]||[]).map(message=>message.text).join('')).includes(query))
       .sort(([a],[b])=>lastChatTime(b)-lastChatTime(a));
     let recent=panel.querySelector('.recent-conversations');
@@ -4721,7 +4954,7 @@ function renderConversations(){
     const emptyReplies=groups.querySelector('.replies-empty');
     emptyReplies.hidden=hasReplies;
     emptyReplies.textContent=query?'没有匹配的已回复对话':'暂无已回复对话';
-    const count=[...chatCards.keys()].filter(id=>!conversationMeta[id].deleted&&isStoredChat(id)).length;
+    const count=[...chatCards].filter(([id,card])=>!pendingCards.includes(card)&&!conversationMeta[id].deleted&&isStoredChat(id)).length;
     panel.querySelector('.archive-trigger').textContent='归档记录 · '+count+' 条　›';
     const progress=panel.querySelector('.handoff-center');
     if(progress)progress.textContent='遥操进度 · '+Object.keys(handoffs).length+' 条　›';
@@ -4730,7 +4963,7 @@ function renderConversations(){
 function openChatArchive(){
   openHelpPanel('归档记录','<p class="help-context">两周前的记录和手动存档的对话</p><div class="archive-list"></div>');
   const list=modal.querySelector('.archive-list');
-  const items=[...chatCards].filter(([id])=>!conversationMeta[id].deleted&&isStoredChat(id)).sort(([a],[b])=>lastChatTime(b)-lastChatTime(a));
+  const items=[...chatCards].filter(([id,card])=>!pendingCards.includes(card)&&!conversationMeta[id].deleted&&isStoredChat(id)).sort(([a],[b])=>lastChatTime(b)-lastChatTime(a));
   for(const [id,card] of items){
     const button=conversationButton('',()=>openGuidanceChat(card,conversationTitle(card),openChatArchive));
     const title=document.createElement('strong');title.textContent=conversationTitle(card);
@@ -4788,13 +5021,19 @@ openGuidanceChat=function(card,title,back){
     const progress=conversationButton('遥操 · '+handoffStatus(handoffs[id].status),()=>openHandoffProgress(id,()=>openGuidanceChat(card,title,back)),'chat-handoff-progress');
     modal.querySelector('.chat-topic').append(progress);
   }
-  if(!direct){
+  {
     const plus=conversationButton('＋',()=>{
       const existing=modal.querySelector('.chat-add-menu');
       if(existing){existing.remove();return;}
       const menu=document.createElement('div');menu.className='chat-add-menu';
-      menu.append(conversationButton('位置',()=>openChatLocation(card,title,back)),
-        conversationButton('遥操申请',()=>openHandoff(card,title,back)));
+      function retainChat(label){
+        if(!conversationMeta[id])registerDirectChat(card,label,Date.now());
+        conversationMeta[id].draft=modal.querySelector('[name=answer]').value;
+        conversationMeta[id].rememberDraft=modal.querySelector('[name=remember]').checked;
+        save();renderConversations();
+      }
+      menu.append(conversationButton('位置',()=>{retainChat('位置协作');openChatLocation(card,conversationTitle(card),back);}),
+        conversationButton('遥操申请',()=>{retainChat('遥操协作');openHandoff(card,conversationTitle(card),back);}));
       modal.querySelector('.chat-composer').prepend(menu);
     },'chat-plus');
     plus.setAttribute('aria-label','添加位置或遥操申请');
@@ -4802,12 +5041,16 @@ openGuidanceChat=function(card,title,back){
   }
   const draft=conversationMeta[id]?.draft;
   if(draft)modal.querySelector('textarea').value=draft;
+  const rememberField=modal.querySelector('[name=remember]');
+  rememberField.checked=Boolean(conversationMeta[id]?.rememberDraft);
+  rememberField.addEventListener('change',()=>{if(conversationMeta[id]){conversationMeta[id].rememberDraft=rememberField.checked;save();}});
   const input=modal.querySelector('textarea');
   input.addEventListener('input',()=>{if(conversationMeta[id]){conversationMeta[id].draft=input.value;save();}});
   const form=modal.querySelector('.chat-composer'),submit=form.onsubmit;
   form.onsubmit=event=>{
     const hadText=Boolean(input.value.trim());submit(event);
     if(!hadText||!conversationMeta[id])return;
+    conversationMeta[id].rememberDraft=false;save();
     if(direct){
       if(!more.isConnected)modal.querySelector('[data-close]').before(more);
     }else{conversationMeta[id].draft='';save();renderConversations();}
@@ -4862,7 +5105,7 @@ function openChatLocation(card,title,back){
 }
 
 function chooseAvatar(){
-  form('设置聊天头像','<label>选择一张照片<input type="file" accept="image/*" name="photo"></label><p class="help-context">头像会显示在你发送的消息旁。</p>');
+  form('设置聊天头像','<label>选择一张照片<input type="file" accept="image/*" name="photo"></label><p class="help-context">确认后，这张头像会显示在家庭群聊中，所有家庭成员都能看到。</p>');
   const avatarForm=modal.querySelector('form');
   const picker=modal.querySelector('[name=photo]');
   const submit=avatarForm.querySelector('[value=submit]');
@@ -4878,9 +5121,19 @@ function chooseAvatar(){
         const size=Math.min(img.width,img.height);
         canvas.getContext('2d').drawImage(img,(img.width-size)/2,(img.height-size)/2,size,size,0,0,128,128);
         submit.disabled=false;
-        avatarForm.onsubmit=event=>{
-          if(event.submitter.value==='cancel')return;
-          settings.taskAvatar=canvas.toDataURL('image/jpeg',.85);save();
+        avatarForm.onsubmit=async event=>{
+          if(event.submitter?.value==='cancel')return;
+          event.preventDefault();if(submit.disabled)return;
+          submit.disabled=true;picker.disabled=true;
+          try{
+            const photo=canvas.toDataURL('image/jpeg',.85);
+            await window.publishFamilyAvatar(photo);
+            settings.taskAvatar=photo;save();
+            if(avatarForm.isConnected&&modal.open)closeModalPage();
+          }catch{
+            avatarForm.querySelector('.help-context').textContent='头像未同步，请检查连接后重试。';
+            submit.disabled=false;picker.disabled=false;
+          }
         };
       };
       img.onerror=()=>toast('这张照片无法读取，请重新选择');
@@ -5025,9 +5278,9 @@ function openHandoffCenter(){
   }
   if(!entries.length)list.textContent='暂无遥操申请。可从聊天右下角「＋」发起。';
 }
-function openHandoff(card,title,back){
+function openHandoff(card,title,back,returnThread){
   const id=card.dataset.nodeId;
-  const returnToChat=()=>openGuidanceChat(card,title,back);
+  const returnToChat=returnThread||(()=>openGuidanceChat(card,title,back));
   if(handoffs[id]&&!['completed','withdrawn'].includes(handoffs[id].status)){openHandoffProgress(id,returnToChat);return;}
   openHelpPanel('发送遥操请求','<p class="help-context"></p><form class="handoff-form">'+
     '<label>协助人员<select name="recipient" required><option value="">请选择</option><option>家庭成员（演示）</option><option>远程协助服务（演示）</option></select></label>'+
@@ -5263,7 +5516,7 @@ function installChatSpeech(panel){
   mic.setAttribute('aria-label','开始语音转写');mic.setAttribute('aria-pressed','false');
   composer.querySelector('.chat-input-row').prepend(mic);composer.prepend(status);
   const cleanup=()=>{
-    if(modal.open&&modal.contains(panel))return;
+    if(panel.classList.contains('group-dock')||modal.open&&modal.contains(panel))return;
     if(inlineSpeech?.input===input){inlineSpeech.recognition.abort();inlineSpeech=null;}
     modal.removeEventListener('close',cleanup);
   };
@@ -5646,6 +5899,7 @@ function renderLinkedTaskCards(){
     tile.querySelector('.task-card-description').textContent=(plan.mode==='immediate'?'随时开始':[plan.repeat!=='仅一次'?plan.repeat:plan.date,plan.time].filter(Boolean).join(' '))+' · '+(plan.instructions||'点击补充执行要求');
     tile.querySelector('progress').value=plan.progress||0;tile.querySelector('progress').setAttribute('aria-label',plan.name+'进度');tile.querySelector('.task-card-progress small').textContent=(plan.progress||0)+'%';
     tile.onclick=()=>{const card=chatCards.get(plan.conversationId);if(card)openGuidanceChat(card,conversationTitle(card));};
+    tile.dataset.taskUpdated=String(plan.updated||plan.created||0);
     tile.style.order=String(-10000+tiles.querySelectorAll('.linked-task-tile').length);
     tiles.append(tile);
   }
@@ -5655,5 +5909,1323 @@ document.addEventListener('taskplanschange',renderLinkedTaskCards);
 const taskSearchInput=taskBody.querySelector('.task-search input');
 taskSearchInput?.addEventListener('input',()=>{for(const tile of taskBody.querySelectorAll('.linked-task-tile'))tile.hidden=!tile.textContent.includes(taskSearchInput.value.trim());});
 renderLinkedTaskCards();
+</script>
+<!-- Family collaboration is kept inline so the downloaded demo also works offline. -->
+
+<script id="family-collaboration">
+(() => {
+  'use strict';
+  const people={cathy:'Cathy',alex:'Alex',max:'Max',robot:'小禾'};
+  const icons={
+    ask:'<path d="M5 18l-2 3 1-6a9 9 0 1 1 4 5Z"/><path d="M10 9a2.2 2.2 0 1 1 3 2c-1 .5-1 1-1 2M12 16h.01"/>',
+    done:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+    people:'<circle cx="9" cy="8" r="3"/><path d="M3 19v-1a6 6 0 0 1 12 0v1M16 5a3 3 0 0 1 0 6m1 3a5 5 0 0 1 4 5"/>',
+    pin:'<path d="m8 4 9 0-2 5 3 4v1H6v-1l3-4-1-5Zm4 10v7"/>',
+    marker:'<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/>',
+    record:'<rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4V2h6v2M9 11h6m-6 4h4"/>',
+    next:'<path d="m9 5 7 7-7 7"/>',back:'<path d="m15 5-7 7 7 7"/>',
+    close:'<path d="m6 6 12 12M18 6 6 18"/>',plus:'<path d="M12 4v16M4 12h16"/>'
+  };
+  const icon=key=>'<svg class="family-icon" viewBox="0 0 24 24" aria-hidden="true">'+icons[key]+'</svg>';
+  function el(tag,cls='',text=''){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=='')n.textContent=text;return n;}
+  function btn(label,action,cls=''){const n=el('button',cls,label);n.type='button';n.onclick=action;return n;}
+  function glyph(key){const n=el('span');n.innerHTML=icon(key);return n.firstChild;}
+  function avatar(who){
+    const n=el('span','family-avatar');n.dataset.person=who;n.setAttribute('aria-hidden','true');
+    if(who==='robot')n.innerHTML=symbol('quick-chat-robot');
+    else if(photos[who]||(who===me&&settings.taskAvatar)){const img=el('img');img.src=photos[who]||settings.taskAvatar;img.alt='';n.append(img);}
+    else n.textContent=Array.from(people[who])[0];
+    return n;
+  }
+  function uid(){return window.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2);}
+  const seat=familyParams.get('seat'),network=Boolean(seat)&&/^https?:$/.test(location.protocol);
+  let me=network?null:localFamilyMember;
+  const client=uid(),prefix='xiaoh-family-v1:',eventKey=prefix+'event:',peerKey=prefix+'peer:';
+  const memberKey=prefix+'member:';
+  const photos={},photoKey=prefix+'avatar:';
+  let photoVersion=0;
+  function refreshPhotos(data){
+    if(network){
+      if(!data?.photos||data.photoVersion<=photoVersion)return;
+      photoVersion=data.photoVersion;Object.assign(photos,data.photos);
+    }else{
+      try{
+        for(const who of humans()){
+          const src=localStorage.getItem(photoKey+who);
+          if(src?.startsWith('data:image/jpeg;base64,'))photos[who]=src;
+        }
+      }catch{}
+    }
+    for(const node of document.querySelectorAll('.family-avatar[data-person]')){
+      const who=node.dataset.person;
+      if(photos[who])node.replaceWith(avatar(who));
+    }
+  }
+  window.publishFamilyAvatar=async photo=>{
+    if(!me)throw Error('等待连接');
+    if(network){
+      const resp=await fetch('/api/family/avatar',{method:'POST',headers:{Authorization:'Bearer '+seat,'Content-Type':'application/json'},body:JSON.stringify({photo})});
+      if(!resp.ok)throw Error('连接失败');
+      refreshPhotos(await resp.json());
+    }else{
+      localStorage.setItem(photoKey+me,photo);refreshPhotos();bus?.postMessage({photoChanged:true});
+    }
+  };
+  const events=new Map(),online=new Map(),pendingOps=new Map();
+  const seeds=new Map(),pins=new Map(),records=new Map(),versions=new Map(),historyRows=new Map();
+  let changes=[],ordered=[],cursor=0,invitations={},connected=!network,polling=false;
+  let updateView=null,updatePresence=null,viewNode=null,onMapTab='marks';
+  let activity={view:'浏览应用',ref:''};
+  const humans=()=>Object.keys(people).filter(k=>k!=='robot');
+  function rosterSummary(){const names=humans().map(k=>people[k]);return names.length<=2?names.join('、')+' 和小禾':names.slice(0,2).join('、')+' 等 '+names.length+' 位家人和小禾';}
+  function importRoster(roster){
+    let changed=false;
+    for(const [id,name] of Object.entries(roster||{}))if(/^member-[a-z0-9-]{8,90}$/.test(id)&&typeof name==='string'&&name.length<=20&&name&&!people[id]){people[id]=name;changed=true;}
+    return changed;
+  }
+  function readRoster(){
+    const roster={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith(memberKey))roster[k.slice(memberKey.length)]=localStorage.getItem(k);}}catch{}
+    return importRoster(roster);
+  }
+  if(!network){readRoster();refreshPhotos();if(!people[me])me=null;}
+  function historyKey(date,name){let hash=2166136261;for(const c of date+'|'+name)hash=Math.imul(hash^c.charCodeAt(0),16777619);return 'hist-'+(hash>>>0).toString(36);}
+  for(const [date,name,result] of weekDesign.records){
+    const id=historyKey(date,name);
+    seeds.set(id,{id,name,rule:'',original:name,result,date,historical:true});
+  }
+  const toyRecord=[...seeds.values()].find(r=>r.name==='整理积木')||seeds.values().next().value;
+  const demoTime=new Date(2026,10,18,18,5).getTime();
+  const seedPins=[
+    {id:'pin-cups',name:'杯子收纳位',rule:'空杯放在厨房边柜上层，常用杯放前排。',pos:'309,205',actor:'cathy'},
+    {id:'pin-desk',name:'待签文件',rule:'右侧文件夹里的收据留在原处。',pos:'62,361',actor:'alex'},
+    {id:'pin-toys',name:'积木展示区',rule:'拼好的作品保留，散件放进蓝盒。',pos:'84,173',actor:'alex'}
+  ];
+  function roomAt(x,y){
+    if(x<10||x>371||y<29||y>449||(x>226&&y<164))return '';
+    return y<278?(x<189?'客厅':'厨房'):(x<120?'书房':x<198?'玄关':'卧室');
+  }
+  function roomOf(pos){return pos?roomAt(...pos.split(',').map(Number)):'';}
+  function stamp(t){return new Date(t).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false});}
+  function day(t){return new Date(t).toLocaleDateString('zh-CN',{month:'long',day:'numeric'});}
+  const byCard=new Map();
+  const demos=[
+    ['清洗床单','床单洗好后晾在阳台。','阳台','cathy','等待设备',67],
+    ['杯子收纳','把客厅的杯子收到厨房边柜。','厨房','','进行中',70],
+    ['客厅日常整理','茶几上的小物件放回收纳盘。','客厅','','未完成',0],
+    ['收纳洗净的衣物','分好衣物，放进各自的衣柜。','卧室','alex','未完成',0]
+  ];
+  const initial=new Map();
+  demos.forEach(([name,rule,room,owner,status,progress],i)=>{
+    const id='demo-task-'+i;
+    initial.set(id,{id,name,rule,room,owner,status,progress,creator:i===1?'alex':'cathy',shared:i<2,timing:['','','每天 14:30','今天 16:00'][i]});
+  });
+  for(const [i,card] of pendingCards.entries()){
+    const key=card.dataset.nodeId,sample=sampleRequests.find(s=>'sample-'+s[0]===key);
+    const id='demo-help-'+key.replace(/[^a-z0-9-]/ig,'-');
+    const owner=i===2?'alex':key==='sample-desk-receipt'?'cathy':'';
+    byCard.set(key,id);
+    initial.set(id,{id,card,name:sourceTitle(card),question:originalProblem(card),room:sample?.[3]||['客厅','卧室','书房','书房','玄关'][i],owner,creator:owner||'cathy',shared:true,rule:sample?.[6]||'',done:!!sample?.[7],help:true});
+  }
+  const readable=r=>r&&(!r.private||r.creator===me);
+  function line(r,actor,text,time){if(text)r.log.push({actor,text,time});}
+  function question(r,text,owner,time,token){
+    r.owner=r.private?r.creator:owner||'';r.question=text;r.waiting=true;r.shared=true;r.sender='robot';r.mentions=r.owner?[r.owner]:[];
+    line(r,'robot',(r.owner?'@'+people[r.owner]+' ':'')+text,time);
+    r.notice={token,targets:r.owner?[r.owner]:null,label:r.owner?'请你确认':'待回复'};
+  }
+  const taskLabels={name:'任务名称',room:'房间',timing:'执行计划',owner:'物品归属',rule:'执行要求'};
+  const patchFields={name:'nameNext',room:'roomNext',timing:'timingNext',owner:'ownerNext',rule:'proposal'};
+  function proposedFields(fields){
+    const patch={};
+    for(const [key,field] of Object.entries(patchFields))if(Object.hasOwn(fields,field))patch[key]=fields[field];
+    return patch;
+  }
+  function fieldValue(key,value){
+    if(key==='owner')return people[value]||'归属不明，询问全家';
+    return value||(key==='rule'?'未填写要求':key==='timing'?'未安排':'未指定');
+  }
+  function applyInstruction(r,patch,who,t,e){
+          if(r.done)r.nextPlan={...r.nextPlan,...patch};
+          else{
+            Object.assign(r,patch);
+            if(patch.timing){
+              r.status=patch.timing==='立即执行'?'进行中':'未完成';
+              if(r.status==='未完成')r.progress=0;
+            }
+          }
+          r.actor=who;
+          recordExecution(r,t,people[who]+' 更新了'+(r.done?'下次安排':'任务')+' · '+Object.keys(patch).map(k=>taskLabels[k]).join('、'));
+
+          if(!e.fields?.targets||e.fields.targets.split(',').includes('robot'))line(r,'robot',r.done?'已保存下次安排。':r.waiting&&!patch.rule?'计划已更新。还需要你确认一下，'+r.question:r.status==='未完成'?'计划已更新，我会按约定时间执行。':'已更新，我会按新要求继续。',t);
+          if(r.waiting&&patch.rule){r.waiting=false;r.notice=null;if(r.help){r.done=true;r.result=r.rule;}}
+          else if(r.waiting&&Object.hasOwn(patch,'owner'))r.notice={token:e.id,targets:r.owner?[r.owner]:null,label:r.owner?'请你确认':'待回复'};
+  }
+  function recordExecution(r,time,text){
+    (r.actions??=[]).push({time,text});
+  }
+  function seedActivity(r,t){
+    if(r.historical){
+      const m=r.date.match(/(\d+)\/(\d+) (\d+):(\d+)/);
+      const end=m?new Date(2026,+m[1]-1,+m[2],+m[3],+m[4]).getTime():t;
+      const [area,...rest]=r.result.split(' · ');
+      recordExecution(r,end-540000,'开始执行「'+r.name+'」');
+      if(rest.length)recordExecution(r,end-420000,'到达'+area+'，开始作业');
+      recordExecution(r,end-60000,rest.join(' · ')||area);
+      recordExecution(r,end,'任务完成，已保存执行结果');
+    }else if(r.help){
+      recordExecution(r,t,'检测到需要人工判断的步骤，已发出求助');
+      if(r.rule)recordExecution(r,t+30000,r.done?'已按指导处理，求助结束':'已接收指导，恢复执行');
+    }else if(r.id==='demo-task-0'){
+      ['进入卧室，取下床单','将床单送至阳台，放入洗衣机','启动洗涤程序，等待洗衣机结束'].forEach((x,i)=>recordExecution(r,t-(18-i*6)*60000,x));
+    }else if(r.id==='demo-task-1'){
+      ['到达客厅，定位茶几上的杯子','抓取杯子，确认握持稳定','离开客厅，前往厨房边柜'].forEach((x,i)=>recordExecution(r,t-(12-i*4)*60000,x));
+    }else recordExecution(r,t,'已加入待执行队列'+(r.timing?' · '+r.timing:''));
+  }
+  function rebuild(){
+    pins.clear();records.clear();versions.clear();
+    for(const p of seedPins)pins.set(p.id,{...p});
+    let offset=0;
+    for(const [id,seed] of [...initial,...seeds]){
+      const t=demoTime-60000*offset++;
+      const r={creator:'cathy',done:false,updated:t,log:[],...seed};
+      records.set(id,r);
+      seedActivity(r,t);
+      if(r.historical){
+        r.done=true;r.shared=id===toyRecord.id;
+        line(r,'cathy','请帮忙'+r.name+'。',t);
+        line(r,'robot',r.date+' · '+r.result,t);
+      }else if(r.help){
+        question(r,r.question,r.owner,t,id);
+        if(r.rule){line(r,r.creator,r.rule,t);line(r,'robot',r.done?'已按你的指导处理好了。':'收到，我会按这个要求处理。',t);r.waiting=false;r.notice=null;}
+      }else{
+        line(r,r.creator,r.rule,t);line(r,'robot',r.progress?'收到，已开始'+r.name+'。':'好的，已加入计划。',t);
+        if(id==='demo-task-1'){
+          r.sender='alex';r.updated=t-90000;
+          line(r,'alex','我把杯子收纳发到群里了，大家看看放哪一层合适。',t);
+        }
+        if(r.status==='等待设备'){
+          line(r,'alex','今天下雨，床单晾在阳台内侧吧。',t);
+          line(r,'cathy','好，晾在内侧。',t);
+          line(r,'robot','已记下。床单正在洗，洗好后我会晾在阳台内侧。',t);
+          r.rule='洗好后晾在阳台内侧。';
+        }
+      }
+    }
+    changes=seedPins.map((p,i)=>({actor:p.actor,time:demoTime-(4-i)*60000,text:'添加了「'+p.name+'」',detail:p.rule,ref:p.id,kind:'pin'}));
+    ordered=[...events.values()].sort((a,b)=>a.seq-b.seq||a.id.localeCompare(b.id));
+    for(const e of ordered){
+      const f=e.fields,who=e.actor,t=e.time;
+      if(e.kind==='pin'){
+        const before=pins.get(e.ref),item={...before,...f,id:e.ref,actor:who,updated:t};
+        const ver=versions.get(e.ref)||{};
+        for(const k of ['name','rule','pos'])if(Object.hasOwn(f,k))ver[k]=e.id;
+        versions.set(e.ref,ver);pins.set(e.ref,item);
+        const details=[];
+        if(before&&f.name&&before.name!==f.name)details.push(before.name+' → '+f.name);
+        if(f.pos&&before?.pos!==f.pos)details.push('位置 · '+roomOf(f.pos));
+        if(Object.hasOwn(f,'rule'))details.push((before?.rule?before.rule+' → ':'')+(f.rule||'已清空要求'));
+        changes.push({actor:who,time:t,text:(before?'更新了':'添加了')+'「'+item.name+'」',detail:details.join(' / '),ref:e.ref,kind:'pin'});
+        continue;
+      }
+      const id=e.ref||'demo-old';
+      let r=records.get(id);
+      if(e.kind==='message'){
+        if(!r){r={id,name:'以往家庭讨论',done:true,shared:true,creator:who,log:[]};records.set(id,r);}
+        line(r,who,f.text,t);line(r,'robot',f.reply,t);
+      }
+      if(e.kind==='assign'){
+        r={id,creator:who,log:[],name:f.name,rule:f.rule,room:f.room,owner:f.owner,private:f.privacy==='private',timing:f.timing,shared:!f.privacy,status:f.timing&&f.timing!=='立即执行'?'未完成':'进行中'};
+        records.set(id,r);
+        line(r,who,f.text,t);line(r,'robot',r.timing==='立即执行'?'好的，现在开始'+r.name+'。':'已安排「'+r.name+'」'+(r.timing?'，'+r.timing+'开始。':'。'),t);
+        if(f.question)question(r,f.question,f.owner,t,e.id);
+      }
+      if(!r)continue;
+      r.updated=t;r.seq=e.seq;r.lastActor=who;
+      if(e.kind==='visibility'){
+        r.private=f.privacy==='private';
+        if(r.private){r.shared=false;r.notice=null;}
+        else if(r.pending||r.waiting){r.shared=true;r.sender=who;}
+      }
+      if(e.kind==='share'){r.mentions=[];r.shared=true;r.sender=who;line(r,who,'分享了这条记录。',t);}
+      if(e.kind==='task'){Object.assign(r,f);r.shared=true;r.sender=who;r.actor=who;line(r,who,'更新了要求 · '+r.rule,t);}
+      if(e.kind==='ask')question(r,f.question,f.owner,t,e.id);
+      if(e.kind==='pause'&&!r.done){r.beforePause=r.status;r.status='已暂停';line(r,who,'暂停执行',t);}
+      if(e.kind==='start'&&!r.done){
+        const resume=r.status==='已暂停';
+        r.status=resume&&r.beforePause||'进行中';delete r.beforePause;
+        if(!resume)r.timing='立即执行';
+        line(r,who,resume?'继续执行':'开始执行',t);
+      }
+      if(e.kind==='say'){
+        if(f.card){r.shared=true;r.sender=who;r.mentions=[];}
+        line(r,who,f.text,t);
+        const patch=proposedFields(f);
+        if(f.card==='2'&&Object.keys(patch).length){
+          applyInstruction(r,patch,who,t,e);
+          delete r.pending;
+        }else if(Object.keys(patch).length){
+          r.shared=true;r.sender=who;r.pending={id:e.id,patch,actor:who};
+          const details=Object.entries(patch).map(([key,value])=>taskLabels[key]+' · '+fieldValue(key,value));
+          line(r,'robot','确认修改「'+r.name+'」的'+(r.done?'下次安排':'执行计划')+'吗？\n'+details.join('\n'),t);
+        }else line(r,'robot',f.reply,t);
+        if(f.targets){r.mentions=f.targets.split(',');if(!r.shared)r.sender=who;r.shared=true;r.notice={token:e.id,targets:f.targets.split(','),label:'提到了你'};}
+      }
+      if(['cancel','confirm'].includes(e.kind)&&r.pending?.id===f.proposalId){
+        if(e.kind==='confirm'){
+          const patch=r.pending.patch;
+          line(r,who,'确认修改',t);
+          applyInstruction(r,patch,who,t,e);
+        }else line(r,who,'取消修改，保留原要求。',t);
+        delete r.pending;
+      }
+      if(e.kind==='reopen'&&r.done&&!r.help){
+        Object.assign(r,r.nextPlan||{});
+        delete r.nextPlan;delete r.beforePause;
+        Object.assign(r,{done:false,status:'未完成',progress:0,result:'',timing:'待执行',waiting:false,notice:null});
+        recordExecution(r,t,people[who]+' 继续任务，已重新加入待执行队列');
+      }
+      const eventText={assign:r.status==='未完成'?'已加入执行计划 · '+r.timing:'开始执行「'+r.name+'」',ask:'暂停当前步骤，等待人工指导',task:'已更新执行要求',pause:'暂停执行，保留当前进度 '+(r.progress||0)+'%',start:r.log.at(-1)?.text==='继续执行'?'恢复执行':'开始执行「'+r.name+'」',finish:r.help?'标记已解决':'标记完成'};
+      if(Object.hasOwn(eventText,e.kind))recordExecution(r,t,people[who]+' · '+eventText[e.kind]);
+      if(e.kind==='finish'){r.done=true;r.waiting=false;r.notice=null;r.result=people[who]+' 手动标记完成';line(r,who,r.help?'已解决':'标记为已完成',t);}
+    }
+    for(const [id,r] of records)if(!readable(r))records.delete(id);
+  }
+  function absorb(data){
+    if(data.cursor<cursor)return;
+    if(data.reset){events.clear();if(!data.events.length){rebuild();paint();}}
+    importEvents(data.events);cursor=data.cursor;
+  }
+  let held='',opening=false;
+  const lockKey=id=>prefix+'lock:'+id;
+  function busy(actor){return actor?people[actor]+' 正在处理，请稍后再试':'操作已过期，请重新打开卡片。';}
+  async function lease(ref,action){
+    if(network){
+      const res=await fetch('/api/family',{method:'POST',headers:{Authorization:'Bearer '+seat,'Content-Type':'application/json'},keepalive:action==='release',body:JSON.stringify({kind:'lease',ref,client,action,since:cursor})});
+      const data=await res.json();
+      if(!res.ok)throw Error(data.error||busy(data.actor));
+      if(data.events){importRoster(data.roster);absorb(data);}
+    }else{
+      const run=()=>{
+        const key=lockKey(ref),l=JSON.parse(localStorage.getItem(key)||'null');
+        if(action==='release'){if(l?.client===client)localStorage.removeItem(key);return;}
+        const current=l?.until>Date.now()?l:null;
+        if(current&&current.client!==client)throw Error(busy(current.actor));
+        if(!current&&action==='renew')throw Error(busy());
+        localRead();localStorage.setItem(key,JSON.stringify({client,actor:me,until:Date.now()+24000}));
+      };
+      if(navigator.locks?.request)await navigator.locks.request(prefix+'write',run);else run();
+    }
+  }
+  function release(){const id=held;held='';if(id)lease(id,'release').catch(()=>{});}
+  modal.addEventListener('panelclosing',release);
+  modal.addEventListener('close',()=>{if(!modal.open)release();});
+  addEventListener('pagehide',release);
+  setInterval(async()=>{
+    const id=held;if(!id)return;
+    if(!modal.open){release();return;}
+    try{await lease(id,'renew');}catch{if(id===held){release();closeModalPage();toast('连接中断，请重新打开卡片。');}}
+  },7500);
+  function importEvents(batch){
+    let dirty=false;
+    for(const e of batch)if(e?.id&&!events.has(e.id)&&Object.hasOwn(people,e.actor)&&e.fields){events.set(e.id,e);dirty=true;}
+    if(dirty){rebuild();paint();}
+  }
+  function localRead(){
+    const batch=[];
+    try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key?.startsWith(eventKey)&&!events.has(key.slice(eventKey.length))){const e=JSON.parse(localStorage.getItem(key));if(e)batch.push(e);}}}catch{}
+    importEvents(batch);
+  }
+  const bus=!network&&typeof BroadcastChannel==='function'?new BroadcastChannel(prefix+'room'):null;
+  function visiblePeers(){
+    const list=[...online.values()].filter(p=>p.actor!==me&&p.until>Date.now());
+    return list.sort((a,b)=>b.until-a.until);
+  }
+  function notifyPresence(){
+    if(viewNode?.isConnected)updatePresence?.();
+    for(const n of document.querySelectorAll('.family-map-entry small'))n.textContent=mapStatus();
+    const editing=visiblePeers().filter(p=>p.view==='正在编辑标注');
+    for(const pin of document.querySelectorAll('button[data-family-pin]')){
+      const peer=editing.find(p=>p.ref===pin.dataset.familyPin);
+      if(peer)pin.dataset.editor=people[peer.actor]+' 编辑中';else delete pin.dataset.editor;
+    }
+  }
+  function readPeer(p){if(!p?.client||p.client===client)return;if(p.until>Date.now())online.set(p.client,p);else online.delete(p.client);}
+  function pulseLocal(leaving=false){
+    if(!me)return;
+    const p={client,actor:me,...activity,until:leaving?0:Date.now()+18000};
+    try{if(leaving)localStorage.removeItem(peerKey+client);else localStorage.setItem(peerKey+client,JSON.stringify(p));}catch{}
+    bus?.postMessage({peer:p});notifyPresence();
+  }
+  async function poll(){
+    if(polling||!network)return;
+    polling=true;
+    try{
+      const q=new URLSearchParams({since:String(cursor),photos:photoVersion,client,view:activity.view,ref:activity.ref});
+      const response=await fetch('/api/family?'+q,{headers:{Authorization:'Bearer '+seat},cache:'no-store'});
+      if(!response.ok)throw Error();
+      const data=await response.json(),first=!me,changed=importRoster(data.roster);
+      me=data.member;invitations=data.invites||{};connected=true;refreshPhotos(data);
+      online.clear();for(const p of data.peers)readPeer(p);
+      absorb(data);
+      if(first||changed){rebuild();identity();paint();}
+    }catch{connected=false;}finally{polling=false;notifyPresence();}
+  }
+  function setActivity(view,ref=''){
+    if(activity.view===view&&activity.ref===ref)return;
+    activity={view,ref};if(network)poll();else pulseLocal();
+  }
+  function conflict(){const err=new Error('另一位成员刚更新了相同内容。草稿已保留，可核对后重试。');err.conflict=true;return err;}
+  async function commit(kind,ref,fields,base={}){
+    if(!me)throw Error('正在连接家庭，请稍后再试。');
+    const sig=JSON.stringify([kind,ref,fields,base]);
+    const op=pendingOps.get(sig)||{id:uid(),kind,ref,fields,base,client};
+    pendingOps.set(sig,op);
+    try{
+      if(network){
+        let response;
+        try{response=await fetch('/api/family?since='+cursor,{method:'POST',headers:{Authorization:'Bearer '+seat,'Content-Type':'application/json'},body:JSON.stringify(op)});}
+        catch{throw Error('暂时无法连接家庭，内容已保留，请重试。');}
+        const data=await response.json();
+        if(importRoster(data.roster))identity();
+        if(response.status===409){importEvents(data.events||[]);throw conflict();}
+        if(!response.ok)throw Error(data.error||'发送失败，请重试。');
+        absorb(data);connected=true;
+      }else{
+        const write=()=>{
+          localRead();if(events.has(op.id))return;
+          if(!['assign','pin'].includes(kind)){
+            const l=JSON.parse(localStorage.getItem(lockKey(ref))||'null');
+            if(l?.client!==client||l.until<=Date.now()||!records.has(ref))throw Error(busy(l?.actor));
+          }
+          const latest=versions.get(ref)||{};
+          if(Object.keys(base).some(k=>(latest[k]||'')!==base[k]))throw conflict();
+          const event={...op,actor:me,time:Date.now(),seq:Math.max(Date.now(),(ordered.at(-1)?.seq||0)+1)};
+          try{localStorage.setItem(eventKey+event.id,JSON.stringify(event));}
+          catch{throw Error('浏览器未能保存这次修改，请检查可用存储空间。');}
+          importEvents([event]);bus?.postMessage({event});
+        };
+        if(navigator.locks?.request)await navigator.locks.request(prefix+'write',write);else write();
+      }
+      pendingOps.delete(sig);
+    }catch(err){if(err.conflict)pendingOps.delete(sig);throw err;}
+  }
+  function identity(){
+    if(!me)return;
+    for(const [id,value] of Object.entries({'91:323':people[me],'91:324':me==='cathy'?'我的家 · 家庭管理员':'我的家 · 家庭成员','91:346':humans().length+' 位成员','94:338':people[me][0],'94:341':people[me],'94:344':me==='cathy'?'管理员':'家庭成员','94:387':'Cathy'+(me==='cathy'?' · 我':''),'94:390':'Alex'+(me==='alex'?' · 我':'')})){
+      const n=document.querySelector('[data-node-id="'+id+'"]');if(n)n.textContent=value;
+    }
+  }
+  function pane(title,view,back,locationLabel,ref=''){
+    updateView=null;updatePresence=null;
+    openHelpPanel(title,'<div class="family-scroll"></div>',{kind:'family-panel',back});
+    const n=modal.querySelector('.family-panel');n.dataset.familyView=view;viewNode=n;
+    n.querySelector('[data-back]').replaceChildren(glyph('back'));
+    n.querySelector('[data-close]').replaceChildren(glyph('close'));
+    setActivity(locationLabel,ref);return n;
+  }
+  function membersButton(panel,back){
+    const action=panel.querySelector('[data-close]');action.textContent='成员';action.setAttribute('aria-label','查看家庭成员');action.onclick=()=>openMembers(back);
+  }
+  function feedback(container){const p=el('p','family-alert');p.setAttribute('role','status');container.append(p);return p;}
+  function mapStatus(){
+    const p=visiblePeers().find(p=>p.view.includes('标注')||p.view.includes('地图'));
+    if(p)return people[p.actor]+' · '+p.view;
+    return pins.size+' 个标注';
+  }
+  function openMembers(back){
+    const panel=pane('家庭成员','members',back,'查看家庭成员'),body=panel.lastElementChild;
+    const list=el('div','family-list'),invite=el('div','family-invite');body.append(list,invite);
+    const select=el('select');select.setAttribute('aria-label','选择要邀请的成员');
+    const link=el('a');link.target='_blank';link.rel='noopener noreferrer';
+    const field=el('input');field.readOnly=true;field.setAttribute('aria-label','成员专属链接');
+    const copy=btn('复制成员链接',async()=>{try{await navigator.clipboard.writeText(link.href);copy.textContent='已复制';}catch{field.hidden=false;field.select();copy.textContent='已选中链接，可复制';}});
+    function selectMember(){
+      const other=select.value;if(!other)return;
+      const url=new URL(location.href);url.search='';url.hash='167-719';url.searchParams.set('as',other);
+      link.href=network?invitations[other]||'':url.href;link.textContent='以 '+people[other]+' 打开';
+      field.value=link.href;copy.textContent='复制成员链接';
+    }
+    let rosterKey='';
+    function refresh(){
+      list.replaceChildren();
+      for(const key of [...humans(),'robot']){
+        const row=el('div','family-list-row'),text=el('div'),p=visiblePeers().find(x=>x.actor===key);
+        text.append(el('strong','',people[key]+(key===me?' · 我':'')),el('small','',key==='robot'?'家庭助手':(key==='cathy'?'家庭管理员':'家庭成员')+' · '+(key===me?'当前窗口':p?p.view:'未在线')));
+        row.append(avatar(key),text);list.append(row);
+      }
+      invite.hidden=me!=='cathy';
+      const others=humans().filter(k=>k!==me),newKey=others.join('|');
+      if(me!=='cathy'||newKey===rosterKey)return;
+      rosterKey=newKey;const previous=select.value;select.replaceChildren();
+      for(const k of others){const o=el('option','',people[k]);o.value=k;select.append(o);}
+      select.value=others.includes(previous)?previous:others[0];select.hidden=others.length<2;selectMember();
+    }
+    const heading=el('div','family-section-heading');heading.append(el('h3','',network?'成员邀请':'多窗口协作演示'));
+    invite.append(heading,el('p','family-muted',network?'将专属链接发给对应的家人，在同一 Wi-Fi 下打开。':'让另一位成员在同一浏览器的新窗口加入。'),select,link);
+    if(network){field.hidden=true;invite.append(field,copy);}
+    const add=el('details','family-add-member'),summary=el('summary','','邀请新成员'),form=el('form'),label=el('label','family-field');
+    const name=el('input');name.name='nickname';name.required=true;name.maxLength=20;name.placeholder='输入家人的昵称';label.append(el('span','','成员昵称'),name);
+    const create=el('button','family-primary','生成成员链接');create.type='submit';const err=feedback(form);
+    form.append(label,create);add.append(summary,form);invite.append(add);
+    select.onchange=selectMember;
+    form.onsubmit=async e=>{
+      e.preventDefault();const value=name.value.trim();if(!value||create.disabled)return;err.textContent='';create.disabled=true;
+      const id=form.dataset.name===value?form.dataset.id:'member-'+uid();form.dataset.name=value;form.dataset.id=id;
+      try{
+        if(network){
+          const res=await fetch('/api/family/members',{method:'POST',headers:{Authorization:'Bearer '+seat,'Content-Type':'application/json'},body:JSON.stringify({id,name:value})});
+          const data=await res.json();if(!res.ok)throw Error(data.error||'暂时无法创建链接。');
+          importRoster(data.roster);invitations=data.invites;
+        }else{
+          const addLocal=()=>{readRoster();if(Object.values(people).some(n=>n.toLowerCase()===value.toLowerCase()))throw Error('这个名字已有人使用。');
+            localStorage.setItem(memberKey+id,value);importRoster({[id]:value});};
+          if(navigator.locks?.request)await navigator.locks.request(prefix+'write',addLocal);else addLocal();
+          bus?.postMessage({roster:{[id]:value}});
+        }
+        identity();updateDocks();refresh();select.value=id;selectMember();add.open=false;name.value='';delete form.dataset.name;
+      }catch(e){err.textContent=e.message||'暂时无法创建链接，请重试。';}finally{create.disabled=false;}
+    };
+    updatePresence=refresh;updateView=refresh;refresh();
+  }
+  function status(r){
+    return r.done?(r.help?'已解决':'已完成'):r.pending?'待确认':r.waiting?'待回复':r.status||'进行中';
+  }
+  const seenKey=r=>prefix+'read:'+me+':'+r.id;
+  const unread=r=>settings.notifications!==false&&!r.done&&r.notice&&(r.notice.targets===null||r.notice.targets.includes(me))&&localStorage.getItem(seenKey(r))!==r.notice.token;
+  function info(r){
+    return [r.room,r.private?'仅我可见':r.waiting?(r.owner?'请 '+people[r.owner]+' 确认':'全家可回复'):r.help?'小禾求助':people[r.creator]+' 布置',r.timing].filter(Boolean).join(' · ');
+  }
+  function cardButton(r,back){
+    const b=btn('',()=>openRecord(r.id,back,true),'thread-card'+(r.done?' resolved':''));
+    b.dataset.record=r.id;
+    const mark=el('span','thread-symbol');mark.append(glyph(r.done?'done':r.waiting||r.help?'ask':'record'));
+    const copy=el('span','thread-copy'),meta=el('span','thread-meta');
+    const label=el('span','thread-state',status(r));
+    if(r.waiting)label.classList.add('asking');
+    if(unread(r)){mark.classList.add('new');b.dataset.unread='true';}
+    copy.append(el('strong','',r.name),el('small','',r.notice?.label==='提到了你'&&unread(r)?'有人 @了你':info(r)));
+    meta.append(label,el('small','',new Date(r.updated).toDateString()===new Date().toDateString()?stamp(r.updated):day(r.updated)));
+    b.append(mark,copy,meta);return b;
+  }
+  function taskBubble(r,onClick,preview=false){
+    const b=btn('',onClick,'thread-card'+(r.done?' resolved':''));
+    b.dataset.record=r.id;
+    const head=el('span','group-card-head');
+    const state=el('span','thread-state',r.pending?'待确认':status(r));
+    if(r.waiting&&!r.pending)state.classList.add('asking');
+    head.append(el('strong','',r.name),state);
+    if(!preview&&unread(r))b.dataset.unread='true';
+    b.append(head);
+    const names=(r.mentions||[]).filter(k=>people[k]).map(k=>'@'+people[k]);
+    if(names.length){
+      const badges=el('span','card-mentions');
+      for(const name of names)badges.append(el('span','mention-tag'+(name==='@'+people[me]?' mine-tag':''),name));
+      head.prepend(badges);
+    }
+    return b;
+  }
+  function groupMessage(r){
+    const sender=r.sender||r.creator,self=sender===me;
+    const row=el('article','group-message'+(self?' mine':''));
+    row.dataset.sender=sender;row.dataset.ref=r.id;
+    const body=el('div','group-message-body'),caption=el('div','group-author');
+    const when=new Date(r.updated).toDateString()===new Date().toDateString()?stamp(r.updated):day(r.updated)+' '+stamp(r.updated);
+    caption.append(el('span','',people[sender]),el('time','',when));
+    const b=taskBubble(r,()=>openRecord(r.id));
+    body.append(caption,b);row.append(avatar(sender),body);
+    return row;
+  }
+  function latest(feed){
+    const scroller=feed.parentElement;
+    scroller.scrollTop=scroller.scrollHeight;
+    feed.closest('.group-screen').querySelector('.jump-latest').hidden=true;
+  }
+  const selectedPeople=new Set();
+  let selectedTask='',draftNote='';
+  function updateDocks(){
+    for(const dock of document.querySelectorAll('.group-dock')){
+      const tags=dock.querySelector('.dock-tags'),selection=dock.querySelector('.dock-selection');
+      tags.replaceChildren();
+      for(const k of [...humans(),'robot']){
+        const b=btn('@'+people[k]+(k===me?'（我）':''),()=>{if(selectedPeople.has(k))selectedPeople.delete(k);else selectedPeople.add(k);updateDocks();});
+        b.setAttribute('aria-pressed',String(selectedPeople.has(k)));tags.append(b);
+      }
+      const record=records.get(selectedTask);
+      selection.replaceChildren();selection.hidden=!record||record.private;
+      if(!selection.hidden){
+        const preview=taskBubble({...record,mentions:[...selectedPeople]},()=>openDraft(true),true);
+        const remove=btn('×',()=>{selectedTask='';updateDocks();});
+        remove.setAttribute('aria-label','移除待发送卡片');
+        selection.append(preview,remove);
+      }
+      dock.querySelector('textarea').value=draftNote;if(!draftNote)dock.querySelector('.speech-status').hidden=true;
+    }
+  }
+  async function openDraft(editOnly=false){
+    if(!selectedTask){pickTask();return;}
+    if(opening)return;
+    opening=true;
+    try{
+      const id=selectedTask;
+      await lease(id,'open');held=id;
+      const r=records.get(id);
+      if(!r||r.private)throw Error('此任务无法分享');
+      if(editOnly){sendTask(r,'');return;}
+      if(r.pending&&!draftNote.trim()){thread(id);return;}
+      await sendCard(r,{});
+      thread(id);
+    }catch(err){release();warn(err.message);}finally{opening=false;}
+  }
+  async function sendCard(r,fields){
+    const picked=new Set(selectedPeople);
+    const note=draftNote.trim().replace(/[@＠]([^@＠\n]+)/g,(full,part)=>{
+      const k=Object.keys(people).sort((a,b)=>people[b].length-people[a].length).find(k=>part.startsWith(people[k]));
+      if(!k)return full;
+      picked.add(k);return part.slice(people[k].length);
+    }).trim();
+    const tags=[...picked];
+    if(note||tags.length||fields.text){
+      const f={...fields,card:'2',targets:tags.join(',')};
+      f.text=[...tags.map(k=>'@'+people[k]),note,fields.text].filter(Boolean).join(' ');
+      if(f.text.length>500)throw Error('消息过长，请减少文字或提醒人数。');
+      if(note&&(!tags.length||picked.has('robot')))f.proposal=[fields.proposal,note].filter(Boolean).join('；');
+      if(f.proposal?.length>500)throw Error('执行要求请控制在 500 字以内');
+      await commit('say',r.id,f);
+    }else await commit('share',r.id,{});
+    selectedPeople.clear();selectedTask='';draftNote='';updateDocks();
+    const feed=document.querySelector('.active .group-feed');if(feed)latest(feed);
+  }
+  function installDock(dock,add){
+    const tags=el('div','dock-tags'),selection=el('div','dock-selection'),form=el('form','chat-composer'),row=el('div','chat-input-row');
+    const input=el('textarea');input.rows=1;input.maxLength=300;input.placeholder='输入任务修改要求';input.setAttribute('aria-label',input.placeholder);
+    input.oninput=()=>{draftNote=input.value;const status=dock.querySelector('.speech-status');if(!inlineSpeech&&status)status.hidden=true;};
+    const send=el('button','','发送');send.type='submit';
+    add.replaceChildren(glyph('plus'));add.setAttribute('aria-label','选择任务');
+    row.append(add,input,send);form.append(row);dock.append(tags,selection,form);
+    installChatSpeech(dock);row.prepend(add);
+    new ResizeObserver(()=>{
+      const h=selection.offsetHeight;
+      if(h)dock.closest('.group-screen')?.style.setProperty('--preview-height',h+'px');
+    }).observe(selection);
+    form.onsubmit=e=>{e.preventDefault();openDraft();};
+    input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit();}};
+  }
+  function renderFeed(){
+    updateDocks();
+    const list=[...records.values()].filter(r=>r.shared&&!r.private).sort((a,b)=>a.updated-b.updated||(a.seq||0)-(b.seq||0));
+    for(const feed of document.querySelectorAll('.group-feed')){
+      const box=feed.parentElement,screen=feed.closest('.group-screen');
+      const follow=box.scrollHeight-box.clientHeight-box.scrollTop<48;
+      const edge=box.getBoundingClientRect().top;
+      const anchor=!follow&&Array.from(feed.children).find(n=>n.getBoundingClientRect().bottom>edge);
+      const offset=anchor&&anchor.getBoundingClientRect().top-edge;
+      const last=list.at(-1),token=last?last.id+':'+last.updated+':'+last.seq:'';
+      const changed=feed.dataset.last!==token;
+      feed.dataset.last=token;
+      feed.replaceChildren(...list.map(groupMessage));
+      if(!list.length)feed.append(el('p','family-muted',me?'有求助或家人分享任务时，卡片会出现在这里。':'正在连接家庭…'));
+      if(screen.classList.contains('active')){
+        if(follow||changed&&last?.lastActor===me)latest(feed);
+        else{
+          const restored=anchor&&Array.from(feed.children).find(n=>n.dataset.ref===anchor.dataset.ref);
+          if(restored&&restored!==feed.lastElementChild)box.scrollTop+=restored.getBoundingClientRect().top-edge-offset;
+          if(changed&&last)screen.querySelector('.jump-latest').hidden=false;
+        }
+      }
+    }
+    for(const tab of document.querySelectorAll('.group-nav'))tab.classList.toggle('has-news',list.some(unread));
+  }
+  function warn(text){
+    if(!modal.open){toast(text);return;}
+    const p=el('p','thread-toast',text);p.setAttribute('role','status');modal.append(p);setTimeout(()=>p.remove(),3000);
+  }
+  function taskSheet(title,mode,back){
+    const panel=pane(title,mode,back,'挑选任务记录');
+    stopPageSlide(modal);
+    if(!back)panel.querySelector('[data-back]').style.visibility='hidden';
+    panel.classList.add('send-sheet');
+    modal.addEventListener('click',dismissSheet);
+    return panel;
+  }
+  function dismissSheet(e){
+    if(e.target===modal&&modal.querySelector('.send-sheet'))closeModalPage();
+  }
+  function pickTask(query=''){
+    if(!me){warn('正在连接家庭，请稍后再试。');return;}
+    const panel=taskSheet('选择任务','pick'),list=panel.lastElementChild;
+    const search=el('input','pick-search');search.type='search';search.placeholder='搜索任务或房间';search.value=query;
+    search.setAttribute('aria-label','搜索任务或房间');
+    list.before(search);
+    function draw(){
+      const q=search.value.trim().toLowerCase();
+      const items=[...records.values()].filter(r=>!r.help&&!r.private&&r.id!=='demo-old'&&
+        [r.name,r.room,r.rule,r.result].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.updated-a.updated);
+      list.replaceChildren();
+      for(const [title,done] of [['进行中和待完成',false],['完成记录',true]]){
+        const group=items.filter(r=>!!r.done===done);if(!group.length)continue;
+        const block=el('div','family-list');
+        for(const r of group){
+          const b=btn('',async()=>{
+            if(opening||!modal.open)return;
+            opening=true;
+            try{
+              await lease(r.id,'open');
+              if(!modal.open||modal.inert||!panel.isConnected){await lease(r.id,'release');return;}
+              held=r.id;
+              const fresh=records.get(r.id);
+              if(!fresh||fresh.private){release();warn('该任务已设为仅自己可见');return;}
+              selectedTask=fresh.id;
+              updateDocks();
+              latest(document.querySelector('.active .group-feed'));
+              closeModalPage(()=>document.querySelector('.active .group-dock textarea')?.focus({preventScroll:true}));
+            }catch(err){warn(err.message);}finally{opening=false;}
+          },'family-list-row');
+          b.dataset.record=r.id;
+          const copy=el('div');copy.append(el('strong','',r.name),el('small','',[r.room,r.date||r.timing,r.shared?'已在群聊':''].filter(Boolean).join(' · ')||'家庭任务'));
+          b.append(copy,el('small','',r.pending?'待确认':status(r)),glyph('next'));block.append(b);
+        }
+        list.append(el('h3','',title),block);
+      }
+      if(!items.length)list.append(el('p','family-muted',q?'没有匹配的任务':'暂无可以发送的家庭任务'));
+    }
+    search.oninput=draw;updateView=draw;draw();
+  }
+  function parseTiming(value){
+    const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(Date.now());
+    const [prefix,time]=String(value||'').split(' ');
+    if(['每天','工作日','每周'].includes(prefix))return {mode:'recurring',time,repeat:prefix};
+    if(time)return {mode:'scheduled',date:prefix==='今天'?today:prefix,time};
+    return {mode:'immediate'};
+  }
+  function stringifyTiming(plan){
+    if(!plan.mode||plan.mode==='immediate')return '立即执行';
+    return [plan.mode==='recurring'?plan.repeat:plan.date,plan.time].filter(Boolean).join(' ');
+  }
+  function nextTemplate(r){
+    const fields={...r,...r.nextPlan};
+    return {name:fields.name,room:fields.room||'客厅',instructions:fields.rule||r.result,privacy:r.private?'private':'family',owner:fields.owner||'',...parseTiming(r.nextPlan?.timing||r.timing)};
+  }
+  function sendTask(r,query){
+    const panel=taskSheet('任务信息','send',()=>pickTask(query)),body=panel.lastElementChild;
+    const footer=el('div','send-footer'),back=panel.querySelector('[data-back]'),leave=back.onclick;
+    panel.append(footer);
+    const original={name:r.name,room:r.room||'',timing:r.timing||(r.done?'':'立即执行'),owner:r.owner||'',rule:r.rule||'',...r.nextPlan};
+    const draft={...original,...r.pending?.patch};
+    const changedKeys=()=>Object.keys(taskLabels).filter(k=>draft[k]!==original[k]);
+    const heading=panel.querySelector('h2');
+    function overview(){
+      body.replaceChildren();footer.replaceChildren();back.onclick=leave;
+      heading.textContent=r.pending?'待确认的修改':'任务信息';
+      const title=el('div','send-title');
+      title.append(el('strong','',r.name),el('small','',[r.date,status(r)].filter(Boolean).join(' · ')));
+      body.append(title);
+      if(r.done&&r.result)body.append(el('p','send-result','完成记录 · '+r.result));
+      if(r.done)body.append(el('h3','','下次执行安排'));
+      const rows=el('div','plan-rows');
+      for(const [key,label] of Object.entries(taskLabels)){
+        const row=btn('',()=>edit(key),'plan-row');
+        row.dataset.field=key;row.disabled=!!r.pending;
+        if(original[key]!==draft[key])row.classList.add('modified');
+        const value=el('span','plan-value',fieldValue(key,draft[key]));
+        row.append(el('span','plan-key',label),value);
+        if(!r.pending)row.append(glyph('next'));
+        rows.append(row);
+      }
+      body.append(rows);
+      const keys=changedKeys();
+      const note=r.pending?'已有修改等待确认。':keys.length?'已修改 '+keys.length+' 项，发送后立即生效。':r.done?'点选字段可修改下次安排，已完成的记录会保留。':'点选任一项即可编辑。';
+      body.append(el('p','family-muted',note));
+      const error=feedback(body);
+      const button=btn(r.pending?'查看待确认的修改':keys.length?'发送修改':'发送到群聊',async()=>{
+        if(button.disabled)return;
+        if(r.pending){thread(r.id);return;}
+        button.disabled=true;rows.inert=true;back.disabled=true;
+        try{
+          if(keys.length){
+            const fields={text:'请调整「'+r.name+'」的'+keys.map(k=>taskLabels[k]).join('、')+'。'};
+            for(const k of keys)fields[patchFields[k]]=draft[k];
+            await sendCard(r,fields);
+          }else await sendCard(r,{});
+          if(panel.isConnected&&!modal.inert&&modal.open)thread(r.id);
+        }catch(e){error.textContent=e.message;button.disabled=false;rows.inert=false;back.disabled=false;}
+      },'family-primary');
+      footer.append(button);body.scrollTop=0;
+    }
+    function edit(key){
+      if(r.pending)return;
+      heading.textContent='编辑'+taskLabels[key];back.onclick=overview;
+      const form=el('form','plan-editor');form.id='task-field-edit';
+      const submit=el('button','family-primary','保存');submit.type='submit';submit.setAttribute('form',form.id);
+      body.replaceChildren(form);footer.replaceChildren(submit);body.scrollTop=0;
+      if(key==='timing'){
+        form.innerHTML=executionFields;
+        setupExecutionFields(parseTiming(draft.timing),form);
+      }else{
+        const label=el('label','',taskLabels[key]);
+        const input=el(key==='rule'?'textarea':key==='name'?'input':'select');
+        input.name=key;
+        if(key==='room'){
+          const places=new Set(['',...rooms,'阳台','餐厅','儿童房','卫生间',draft.room]);
+          for(const room of places)input.append(new Option(room||'未指定',room));
+        }else if(key==='owner'){
+          input.append(new Option('归属不明，询问全家',''));
+          for(const k of humans())input.append(new Option(people[k]+(k===me?'（我）':''),k));
+        }else{
+          input.maxLength=key==='rule'?500:48;input.required=true;
+          input.oninput=()=>input.setCustomValidity('');
+          if(key==='rule'){input.rows=4;input.placeholder='填写具体的执行要求';}
+        }
+        input.value=draft[key];label.append(input);form.append(label);
+        if(key==='name'||key==='rule')input.focus();
+      }
+      form.onsubmit=e=>{
+        e.preventDefault();
+        const data=Object.fromEntries(new FormData(form));
+        if(key==='timing'){
+          const next=stringifyTiming(data);
+          draft.timing=original.timing&&next===stringifyTiming(parseTiming(original.timing))?original.timing:next;
+        }
+        else{
+          const value=data[key].trim();
+          if(!value&&(key==='rule'||key==='name')){
+            const field=form.elements.namedItem(key);field.setCustomValidity('请填写'+taskLabels[key]);field.reportValidity();return;
+          }
+          draft[key]=value;
+        }
+        overview();
+      };
+    }
+    overview();
+  }
+  async function openRecord(id,back,detail=false){
+    if(!me){warn('正在连接家庭，请稍后再试。');return;}
+    if(opening)return;
+    opening=true;
+    try{
+      if(held&&held!==id)release();
+      await lease(id,'open');held=id;
+      const r=records.get(id);
+      if(!r)throw Error('仅创建者可查看此任务。');
+      if(r.notice)localStorage.setItem(seenKey(r),r.notice.token);
+      renderFeed();if(detail)executionDetail(id);else thread(id,back);
+    }catch(e){if(held===id)release();warn(e.message);}
+    finally{opening=false;}
+  }
+  function executionDetail(id,returnChat){
+    const panel=pane('任务详情','detail',undefined,'查看任务记录',id),body=panel.lastElementChild;
+    if(returnChat)panel.querySelector('[data-back]').onclick=returnChat;
+    function draw(){
+      const r=records.get(id);if(!r)return;
+      const title=el('div','detail-title');title.append(el('strong','',r.name),el('span','thread-state',status(r)));
+      body.replaceChildren(title);
+      const progress=el('progress','detail-progress');progress.max=100;progress.value=r.done?100:r.progress||0;
+      body.append(progress);
+      const rows=el('div','detail-values');
+      for(const [key,value] of [['执行计划',r.timing||r.date||'立即执行'],['房间',r.room],['物品归属',people[r.owner]],['执行要求',r.rule],['待确认',r.waiting?r.question:''],['完成记录',r.result],['修改提议',patchText(r.pending?.patch)],['下次安排',patchText(r.nextPlan)]]){
+        if(!value)continue;
+        const row=el('div');row.append(el('small','',key),el('span','',value));rows.append(row);
+      }
+      body.append(rows);
+      const actions=el('div','detail-actions');body.append(actions);
+      const chat=()=>thread(id,undefined,true);
+      actions.append(btn('查看任务对话',chat));
+      if(r.done&&!r.help&&!r.pending)actions.append(btn('继续任务',async()=>{try{await commit('reopen',id,{});}catch(err){warn(err.message);}},'family-primary'));
+      if(!r.done&&!r.pending)actions.append(btn(r.help?'标记已解决':'标记完成',async e=>{
+        e.currentTarget.disabled=true;
+        try{await commit('finish',id,{});}catch(err){draw();warn(err.message);}
+      },'family-primary'));
+      if(!r.shared&&!r.private)actions.append(btn('分享到群聊',async()=>{try{await commit('share',id,{});}catch(err){warn(err.message);}}));
+      if(r.pending)actions.append(btn('查看并确认修改',chat,'family-primary'));
+      if(legacyDetails.has(id)&&!r.done)actions.append(btn('查看执行过程',()=>closeModalPage(legacyDetails.get(id))));
+      body.append(el('h3','detail-log-title','执行记录'));
+      const entries=(r.actions||[]).slice().sort((a,b)=>b.time-a.time);
+      if(!entries.length)body.append(el('small','','暂无执行记录'));
+      let lastDay='';
+      for(const m of entries){
+        const date=new Date(m.time).toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'});
+        if(date!==lastDay){body.append(el('div','execution-date',date));lastDay=date;}
+        const item=el('div','detail-log');item.append(el('small','',stamp(m.time)),el('span','',m.text));body.append(item);
+      }
+    }
+    updateView=draw;draw();
+  }
+  function patchText(patch){
+    return Object.entries(patch||{}).map(([k,v])=>taskLabels[k]+' · '+fieldValue(k,v)).join(' / ');
+  }
+  function thread(id,back,fromDetail=false){
+    const panel=pane(records.get(id).name,'thread',back,'查看任务记录',id);
+    const log=panel.lastElementChild;log.className='family-chat-log chat-log';log.setAttribute('role','log');
+    const top=el('div','thread-top'),summary=el('div','thread-summary'),actions=el('div','thread-actions');
+    const showDetails=()=>executionDetail(id,()=>thread(id,back,fromDetail));
+    const summaryButton=btn('',showDetails,'summary-button');summaryButton.append(summary,glyph('next'));summaryButton.setAttribute('aria-label','查看任务详情');
+    top.append(summaryButton,actions);log.before(top);
+    if(fromDetail)panel.querySelector('[data-back]').onclick=()=>executionDetail(id);
+    const composer=el('form','family-composer chat-composer'),tools=el('div','family-chat-tools'),lineBox=el('div','family-compose-line chat-input-row');
+    const memo=el('label','remember-choice'),check=el('input');check.type='checkbox';check.name='remember';memo.append(check,document.createTextNode('记住这条指导'));
+    const input=el('textarea');input.rows=1;input.name='answer';input.maxLength=500;input.placeholder='回复或 @成员';input.setAttribute('aria-label','发送消息');
+    const send=el('button','family-primary','发送');send.type='submit';
+    const err=feedback(composer),choices=el('div','thread-choice');
+    const toggle=key=>{tools.hidden=tools.dataset.section===key&&!tools.hidden;tools.dataset.section=key;tools.replaceChildren();};
+    function mention(){
+      toggle('mention');
+      const keys=records.get(id).private?['robot']:['robot',...humans().filter(k=>k!==me)];
+      for(const k of keys)tools.append(btn('@'+people[k],()=>{
+        input.value=input.value.replace(/[@＠]$/,'')+'@'+people[k]+' ';input.focus();tools.hidden=true;
+      }));
+    }
+    const more=btn('',()=>{
+      toggle('plus');
+      const r=records.get(id);
+      tools.append(btn('位置',()=>{
+        tools.replaceChildren(el('small','','点地图选位置，或选择已有标注。'));
+        const map=minimap(pos=>addLocation(roomOf(pos)+'（地图标记 '+pos+'）'),{edit:true,notice:err});
+        tools.append(map);
+        for(const p of pins.values())tools.append(btn(p.name,()=>addLocation(roomOf(p.pos)+' · '+p.name)));
+        for(const room of Object.keys(roomPoints))tools.append(btn(room,()=>addLocation(room)));
+        function addLocation(s){input.value+=' 📍'+s+' ';tools.hidden=true;input.focus();}
+      }),btn(handoffs[id]?'遥操进度':'遥操申请',()=>{
+        const c=el('div');c.dataset.nodeId=id;c.innerHTML='<span data-name="Task heading"><p></p></span>';c.querySelector('p').textContent=r.name;
+        openHandoff(c,r.name,back,()=>openRecord(id,back));
+      }));
+      if(!r.done&&!r.waiting&&!r.pending)tools.append(btn('模拟小禾求助',()=>{
+        const q=/杯/.test(r.name)?'这个杯子放在哪一层？':/书/.test(r.name)?'这些书要放在书架的哪一层？':/洗/.test(r.name)?'洗好后晾在哪里？':'整理时有物品拿不准，该怎么处理？';
+        perform('ask',{question:q,owner:r.owner||''});
+      }));
+      if(id.startsWith('group-')&&r.creator===me)tools.append(btn(r.private?'改为全家可见':'设为仅我可见',()=>perform('visibility',{privacy:r.private?'family':'private'})));
+      if(r.done&&!r.help)tools.append(btn('再安排一次',()=>{release();editPlan(undefined,nextTemplate(r));}));
+    });more.append(glyph('plus'));more.setAttribute('aria-label','更多操作');
+    lineBox.append(more,btn('@',mention,'thread-at'),input,send);
+    tools.hidden=true;composer.append(choices,tools,memo,lineBox);panel.append(composer);
+    let working=false;
+    async function perform(kind,fields={}){
+      if(working)return;
+      working=true;err.textContent='';send.disabled=true;
+      try{
+        await commit(kind,id,fields);
+        tools.hidden=true;
+        if(kind==='say'){
+          if(check.checked){settings.habits||={};settings.habits[id]={title:records.get(id).name,answer:fields.text};renderHabits();save();check.checked=false;}
+          input.value='';
+        }
+        log.scrollTop=log.scrollHeight;
+      }catch(e){err.textContent=e.message;}finally{working=false;send.disabled=false;}
+    }
+    function edit(){
+      const r=records.get(id);toggle('edit');
+      const name=el('input'),rule=el('textarea');
+      name.name='name';name.value=r.nextPlan?.name||r.name;name.maxLength=48;name.setAttribute('aria-label','任务名称');
+      rule.name='rule';rule.rows=2;rule.value=r.nextPlan?.rule||r.rule||'';rule.maxLength=500;rule.placeholder='填写新的执行要求';rule.setAttribute('aria-label','执行要求');
+      tools.append(name,rule,btn('取消',()=>tools.hidden=true),btn('提交修改',()=>{
+        if(!name.value.trim()||!rule.value.trim()){err.textContent='请填写名称和执行要求';return;}
+        perform('say',{nameNext:name.value.trim(),proposal:rule.value.trim(),text:'请修改「'+name.value.trim()+'」的执行要求。'});
+      },'family-primary'));
+    }
+    function draw(){
+      const r=records.get(id);if(!r)return;
+      input.placeholder=r.waiting?'回复小禾或 @家人':r.shared?'讨论或 @小禾':'发给小禾…';
+      panel.querySelector('h2').textContent=r.name;
+      summary.replaceChildren(el('strong','',status(r)),el('span','',info(r)));
+      if(r.rule)summary.append(el('small','',r.rule));
+      if(r.pending)summary.append(el('small','pending-change','拟修改 · '+patchText(r.pending.patch)));
+      if(r.nextPlan)summary.append(el('small','','下次 · '+Object.entries(r.nextPlan).map(([key,value])=>fieldValue(key,value)).join(' · ')));
+      actions.replaceChildren();choices.replaceChildren();choices.hidden=!r.pending;
+      if(r.pending){
+        choices.append(btn('取消修改',()=>perform('cancel',{proposalId:r.pending.id})),btn('确认修改',()=>perform('confirm',{proposalId:r.pending.id}),'family-primary'));
+      }else{
+        if(r.done&&!r.help)actions.append(btn('继续任务',()=>perform('reopen')));
+        if(!r.done&&!r.help){
+          const paused=r.status==='已暂停',start=paused||r.status==='未完成';
+          actions.append(btn(paused?'继续执行':start?'立即执行':'立即暂停',()=>perform(start?'start':'pause')));
+        }
+        if(!r.done)actions.append(btn(r.help?'标记已解决':'标记完成',()=>perform('finish')));
+      }
+      if(!r.private&&!r.shared)actions.append(btn('分享到群聊',()=>perform('share')));
+
+
+      const frag=document.createDocumentFragment();let last='';
+      for(const m of r.log){
+        const date=day(m.time);if(date!==last){frag.append(el('div','family-day',date));last=date;}
+        const row=el('div','family-msg'+(m.actor===me?' self chat-row from-user':'')),copy=el('div','family-msg-body');
+        copy.append(el('small','',people[m.actor]+' · '+stamp(m.time)),el('p','family-bubble',m.text));row.append(avatar(m.actor),copy);frag.append(row);
+      }
+      log.replaceChildren(frag);log.scrollTop=log.scrollHeight;
+    }
+    input.oninput=()=>{if(/[@＠]$/.test(input.value)&&tools.hidden)mention();};
+    input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();composer.requestSubmit();}};
+    composer.onsubmit=e=>{
+      e.preventDefault();const text=input.value.trim();if(!text)return;
+      const r=records.get(id),names=Object.keys(people).sort((a,b)=>people[b].length-people[a].length);
+      const mentions=new Set();
+      const body=text.replace(/[@＠]([^@＠\n]+)/g,(full,part)=>{
+        const key=names.find(k=>part.startsWith(people[k]));if(!key)return full;
+        mentions.add(key);return part.slice(people[key].length);
+      }).trim();
+      const targets=[...mentions].filter(k=>k!==me&&k!=='robot');
+      if(r.private&&targets.length){err.textContent='仅我可见的任务不能提醒家人。';return;}
+      const f={text,targets:targets.join(',')};
+      const addressedRobot=mentions.has('robot')||(!mentions.size&&/^小禾/.test(body));
+      const guidance=/请|改成|改为|调整|放|收进|留在|别动|不要|不用|帮我|单独|照旧|下次|进度|做到哪|📍|总结/.test(body);
+      if(addressedRobot||(!mentions.size&&(r.waiting||guidance||!r.shared))){
+        if(/进度|做到哪|怎么样了|现在.*状态/.test(body))f.reply='「'+r.name+'」'+status(r)+'。'+(r.waiting?r.question:r.rule||'');
+        else if(/总结|大家的意见/.test(body))f.reply=r.log.filter(m=>m.actor!=='robot').slice(-3).map(m=>people[m.actor]+' · '+m.text).join('\n')||'还没有家人回复。';
+        else if(r.pending)f.reply='有一条修改等你确认。要换个做法，请先取消这次修改。';
+        else if(!body||/^(谢谢|好的|辛苦了|收到|你好)[！。!]*$/.test(body))f.reply=r.waiting?r.question:'我在，有新的执行要求可以告诉我。';
+        else if(/[？?]$|怎么|如何/.test(body))f.reply=r.waiting?'还需要你确认一下。'+r.question:'目前的安排是「'+(r.rule||r.name)+'」。你希望调整哪一步？';
+        else f.proposal=body;
+      }
+      perform('say',f);
+    };
+    updateView=draw;draw();installChatRail(panel);installChatSpeech(panel);requestAnimationFrame(()=>log.scrollTop=log.scrollHeight);
+  }
+  function activityRow(entry){
+    const row=el('div','family-activity'),copy=el('div');copy.append(el('p','',people[entry.actor]+' '+entry.text),el('small','',day(entry.time)+' '+stamp(entry.time)));
+    if(entry.detail)copy.append(el('p','family-muted',entry.detail));row.append(avatar(entry.actor),copy);return row;
+  }
+  function marker(pin,onClick){
+    const b=btn('',onClick,'family-plan-pin');const [x,y]=pin.pos.split(',').map(Number);b.style.left=(x/382*100)+'%';b.style.top=(y/480*100)+'%';
+    b.dataset.familyPin=pin.id;b.setAttribute('aria-label','标注：'+pin.name);b.title=pin.name;b.append(glyph('marker'));
+    for(const type of ['pointerdown','pointerup','dblclick'])b.addEventListener(type,e=>e.stopPropagation());
+    return b;
+  }
+  function minimap(action,options={}){
+    const map=el('div','family-minimap'+(options.edit?' editable':''));const image=el('img');image.alt='悦庭一层户型';image.src=floor.querySelector('[data-node-id="137:814"] img').src;map.append(image);
+    for(const [room,[x,y]] of Object.entries(roomPoints)){
+      const label=el('span','family-room-label',room);label.style.left=(x/382*100)+'%';label.style.top=(y/480*100)+'%';map.append(label);
+    }
+    for(const pin of pins.values()){
+      if(pin.id===options.id&&options.edit)continue;
+      const b=marker(pin,()=>action(pin.id));if(options.edit){b.disabled=true;b.tabIndex=-1;}map.append(b);
+    }
+    if(options.edit){
+      const cross=el('i','family-cross');cross.hidden=true;map.append(cross);
+      map.onclick=e=>{const r=map.getBoundingClientRect();const x=Math.round((e.clientX-r.left)*382/r.width),y=Math.round((e.clientY-r.top)*480/r.height);
+        if(!roomAt(x,y)){options.notice.textContent='请点户型内的房间。';return;}action(x+','+y);};
+      map.setAttribute('aria-label','点击户型放置标注，也可在下方选择房间');
+    }
+    return map;
+  }
+  function openMap(tab=onMapTab){
+    onMapTab=tab;const panel=pane('语义地图','map',undefined,'查看语义地图');membersButton(panel,()=>openMap(tab));
+    const status=el('div','family-status'),body=panel.lastElementChild;body.before(status);
+    function live(){const peer=visiblePeers().find(p=>p.view.includes('标注')||p.view.includes('地图'));
+      status.classList.toggle('live',Boolean(peer));status.textContent=!connected?'正在连接家庭…':peer?people[peer.actor]+' · '+peer.view+(pins.get(peer.ref)?'「'+pins.get(peer.ref).name+'」':''):'悦庭 · 一层　/　'+pins.size+' 个家庭标注';}
+    function render(){
+      const offset=body.scrollTop;body.replaceChildren();
+      const tabs=el('div','family-tabs');
+      for(const [k,label] of [['marks','地图标注'],['activity','成员动态']]){
+        const b=btn(label,()=>{tab=k;onMapTab=k;render();body.scrollTop=0;});b.setAttribute('aria-pressed',String(k===tab));tabs.append(b);
+      }body.append(tabs);
+      if(tab==='activity'){body.append(...changes.filter(c=>c.kind==='pin').reverse().map(activityRow));body.scrollTop=offset;return;}
+      const edit=id=>editEntity('pin',id,()=>openMap('marks'));
+      body.append(minimap(edit));const heading=el('div','family-section-heading');heading.append(el('h3','','家庭标注'),btn('＋ 新增标注',()=>edit(null)));body.append(heading);
+      const list=el('div','family-list');
+      for(const p of [...pins.values()].sort((a,b)=>(b.updated||0)-(a.updated||0))){
+        const b=btn('',()=>edit(p.id),'family-list-row'),copy=el('div');
+        copy.append(el('strong','',p.name),el('small','',roomOf(p.pos)+' · '+p.rule));b.append(avatar(p.actor),copy,glyph('next'));list.append(b);
+      }
+      body.append(list);body.scrollTop=offset;
+    }
+    updatePresence=live;updateView=()=>{render();live();};render();live();
+  }
+  function editEntity(kind,id,back){
+    const isPin=kind==='pin',key=id||'pin-'+uid(),items=isPin?pins:records;
+    const original={name:'',rule:'',pos:'',...items.get(key)},expected={...versions.get(key)};
+    const panel=pane(isPin?(id?'编辑地图标注':'新增地图标注'):'编辑任务','editor',back,isPin?'正在编辑标注':'正在编辑任务',key);
+    const body=panel.lastElementChild,peer=el('p','family-status');body.before(peer);
+    const form=el('form'),inputs={},controls={},labels={name:isPin?'标注名称':'任务名称',rule:isPin?'给小禾的说明':original.historical?'下次执行要求':'执行要求',pos:'地图位置'};
+    body.append(form);
+    function field(fieldKey,type,max,placeholder){
+      const label=el('label','family-field'),input=el(type);input.name=fieldKey;input.maxLength=max;input.placeholder=placeholder;
+      if(type==='textarea')input.rows=3;else input.required=true;
+      label.append(el('span','',labels[fieldKey]),input);form.append(label);inputs[fieldKey]=input;
+      controls[fieldKey]={read:()=>input.value.trim(),write:value=>{input.value=value||'';}};
+      controls[fieldKey].write(original[fieldKey]);
+    }
+    let currentPos=original.pos;
+    if(isPin){
+      const help=el('p','family-muted','点地图标记具体位置，也可以直接选择房间。');
+      const room=el('select');room.name='mapRoom';room.setAttribute('aria-label','标注所在房间');
+      const empty=el('option','','选择房间');empty.value='';room.append(empty);
+      for(const name of Object.keys(roomPoints)){const o=el('option','',name);o.value=name;room.append(o);}
+      const map=minimap(pos=>setPoint(pos),{edit:true,id:key,notice:help});
+      function setPoint(pos){
+        currentPos=pos||'';room.value=roomOf(currentPos);const cross=map.querySelector('.family-cross');cross.hidden=!currentPos;
+        if(currentPos){const [x,y]=currentPos.split(',');cross.style.left=(x/382*100)+'%';cross.style.top=(y/480*100)+'%';help.textContent='已选 · '+room.value;}
+      }
+      room.onchange=()=>setPoint(room.value?roomPoints[room.value].join(','):'');
+      const roomField=el('label','family-field');roomField.append(el('span','','房间'),room);
+      form.append(map,help,roomField);controls.pos={read:()=>currentPos,write:setPoint};setPoint(original.pos);
+    }
+    field('name','input',48,isPin?'例如：积木展示区':'任务名称');
+    field('rule','textarea',500,isPin?'在这里放什么、怎样处理？':'写下你们商量好的做法');
+    const warning=feedback(form),diff=el('div','family-conflict'),actions=el('div','family-actions');
+    const submit=el('button','family-primary','保存');submit.type='submit';form.append(diff,actions);actions.append(submit);
+    let mismatches=[];
+    function sync(){
+      const fresh=items.get(key)||{},ver=versions.get(key)||{};mismatches=[];
+      for(const [k,control] of Object.entries(controls)){
+        if(ver[k]===expected[k])continue;
+        const value=fresh[k]||'';
+        if(control.read()===(original[k]||'')||control.read()===value){
+          control.write(value);original[k]=value;expected[k]=ver[k];continue;
+        }
+        mismatches.push(k);
+      }
+      diff.replaceChildren();
+      if(mismatches.length){
+        const describe=k=>k==='pos'?roomOf(fresh[k])+'（'+fresh[k]+'）':fresh[k]||'已清空';
+        diff.append(el('p','family-summary',(people[fresh.actor]||'另一位成员')+' 更新了相同内容。\n'+mismatches.map(k=>'最新'+labels[k]+' · '+describe(k)).join('\n')));
+        const choices=el('div','family-actions');
+        function resolve(adopt){for(const k of mismatches){original[k]=fresh[k]||'';expected[k]=ver[k];if(adopt)controls[k].write(fresh[k]);}warning.textContent='';sync();}
+        choices.append(btn('采用最新内容',()=>resolve(true)),btn('保留我的修改',()=>resolve(false)));diff.append(choices);
+      }
+      submit.disabled=Boolean(mismatches.length);
+    }
+    function live(){
+      const collaborator=visiblePeers().find(p=>p.ref===key);
+      peer.hidden=!collaborator&&connected;peer.classList.toggle('live',Boolean(collaborator));
+      peer.textContent=collaborator?people[collaborator.actor]+' 也在查看或编辑这条'+(isPin?'标注':'任务'):'正在连接家庭…';
+    }
+    form.onsubmit=async e=>{
+      e.preventDefault();if(form.dataset.saving)return;sync();
+      if(mismatches.length)return;
+      if(!controls.name.read()){warning.textContent='请填写名称。';inputs.name.focus();return;}
+      if(isPin&&!currentPos){warning.textContent='请先点地图或选择房间。';return;}
+      const fields={},base={};
+      for(const [k,control] of Object.entries(controls))if(!id||control.read()!==(original[k]||'')){fields[k]=control.read();base[k]=expected[k]||'';}
+      if(!Object.keys(fields).length){back();return;}
+      form.dataset.saving='1';submit.disabled=true;
+      try{await commit(kind,key,fields,base);if(panel.isConnected)back();}
+      catch(err){warning.textContent=err.message;}finally{delete form.dataset.saving;if(panel.isConnected)sync();}
+    };
+    updateView=sync;updatePresence=live;live();
+  }
+  const legacyDetails=new Map();
+  const privacyOptions='<option value="family">全家可见</option><option value="private">仅我可见</option>';
+  function createFields(f,task,text){
+    const timing=stringifyTiming(task);
+    const privacy=f.elements.privacy?.value||'family',rule=task.instructions?.trim()||text;
+    const owner=privacy==='private'?me:f.elements.owner?.value||humans().find(k=>text.includes(people[k]+'的'))||(/我的/.test(text)?me:'');
+    let question='';
+    if(/哪里|放哪|不确定|先问|先询问|待确认/.test(rule))question='有物品的收纳位置还不确定，应该放在哪里？';
+    else if(task.project==='餐食准备'||/准备晚餐|做饭/.test(text))question='今天几个人吃？有没有需要忌口的食材？';
+    return {name:task.name.trim().slice(0,48),text,rule,owner,privacy,timing,room:task.room||'',question};
+  }
+  window.familyAssignment=async(f,task,text)=>{
+    if(f.dataset.sending)return;
+    f.dataset.sending='1';
+    const ref=f.dataset.assignment||='group-'+uid();
+    try{
+      const fields=createFields(f,task,text);
+      await commit('assign',ref,fields);
+      if(f.elements.remember?.checked){settings.habits||={};settings.habits[ref]={title:fields.name,answer:text};renderHabits();save();}
+      if(f.isConnected&&modal.open)await openRecord(ref);
+    }catch(e){warn(e.message);}finally{delete f.dataset.sending;}
+  };
+  const previousEdit=editPlan;
+  editPlan=function(index,template){
+    previousEdit(index,template);if(plans[index])return;
+    const f=modal.querySelector('form');
+    const privacy=el('select');privacy.name='privacy';privacy.innerHTML=privacyOptions;privacy.value=template?.privacy||'family';
+    const owner=el('select');owner.name='owner';owner.append(new Option('归属不明 · 在群聊询问',''));
+    for(const k of humans())owner.append(new Option(people[k]+(k===me?'（我）':''),k));
+    owner.value=template?.owner||'';
+    for(const [label,field] of [['可见范围',privacy],['物品归属',owner]]){
+      const n=el('label','',label);n.append(field);f.querySelector('.fields').append(n);
+    }
+    privacy.onchange=()=>owner.parentElement.hidden=privacy.value==='private';privacy.onchange();
+    f.onsubmit=async e=>{
+      e.preventDefault();if(e.submitter?.value==='cancel'){closeModalPage();return;}
+      if(f.dataset.sending)return;
+      const plan=Object.fromEntries(new FormData(f));
+      if(!plan.name.trim())return;
+      f.dataset.sending='1';
+      const ref=f.dataset.assignment||='group-'+uid();
+      try{
+        const fields=createFields(f,plan,[plan.name,plan.instructions].filter(Boolean).join(' · '));
+        await commit('assign',ref,fields);
+        if(f.isConnected){closeModalPage();toast(fields.privacy==='private'?'任务已添加，仅你可见':'已添加到家庭任务');}
+      }catch(err){warn(err.message);}finally{delete f.dataset.sending;}
+    };
+  };
+  const previousGuidance=openGuidanceChat;
+  openGuidanceChat=function(c,title,back){
+    const ref=byCard.get(c.dataset.nodeId);
+    if(ref)return openRecord(ref,back);
+    previousGuidance(c,title,back);
+    const choice=modal.querySelector('.direct-chat-panel .remember-choice');
+    if(choice&&!chatLinkedPlan(c)){
+      const select=el('select','quick-privacy');select.name='privacy';select.innerHTML=privacyOptions;select.setAttribute('aria-label','新任务可见范围');
+      choice.after(select);
+    }
+  };
+  openMapTask=async index=>{
+    const id=byCard.get(pendingCards[index].dataset.nodeId);
+    await openRecord(id);
+    if(held!==id||!modal.open)return;
+    stopPageSlide(modal);modal.classList.add('map-task-popup');
+    document.querySelector('.phone-dialog-dimmer')?.removeAttribute('hidden');
+  };
+  function addEntrypoints(){
+    const old=helpScreens[0].querySelector('.conversation-home');
+    for(const c of pendingCards){
+      const key=c.dataset.nodeId,prior=chatHistory[key];
+      if(!prior?.length||conversationMeta[key]?.deleted)continue;
+      const copy=c.cloneNode(true),id='personal-'+key;
+      copy.dataset.nodeId=id;chatCards.set(id,copy);
+      conversationMeta[id]||={...conversationMeta[key],title:'个人记录 · '+conversationTitle(c)};
+      chatHistory[id]||=prior.slice();requests[id]||={...requests[key]};
+    }
+    const archive=el('details','task-library');archive.append(el('summary','','个人对话与遥操记录'),old);
+    const solved=el('details','task-library');solved.append(el('summary','','求助记录'),el('div','task-helps'));
+    taskBody.querySelector('.completed-entry').after(solved,archive);
+    for(const screen of helpScreens){
+      screen.querySelector('.conversation-home')?.remove();
+      screen.classList.add('group-screen');
+      const dock=el('div','group-dock'),add=btn('',()=>pickTask(),'group-add');
+      add.append(glyph('plus'),el('span','','发送任务'));
+      const feed=el('section','group-feed');feed.setAttribute('aria-label','家庭任务和求助');screen.querySelector('.screen-content').prepend(feed);
+      const jump=btn('↓  新消息',()=>latest(feed),'jump-latest');jump.hidden=true;
+      dock.append(jump);installDock(dock,add);
+      const box=screen.querySelector('.screen-content');box.after(dock);
+      box.addEventListener('scroll',()=>{if(box.scrollHeight-box.clientHeight-box.scrollTop<48)jump.hidden=true;},{passive:true});
+      let active=false;
+      function onEnter(){
+        const visible=screen.classList.contains('active');
+        if(visible&&!active)latest(feed);
+        active=visible;
+      }
+      onEnter();
+      new MutationObserver(onEnter).observe(screen,{attributes:true,attributeFilter:['class']});
+      const header=screen.querySelector('.app-heading'),title=header.querySelector('h1');
+      title.textContent='群聊';
+      const members=btn('',()=>openMembers(),'group-members');members.append(glyph('people'),document.createTextNode('成员'));
+      header.replaceChildren(title,members);
+    }
+    for(const tab of document.querySelectorAll('[data-name="Navigation item"]')){
+      if(tab.textContent.trim()==='对话'){tab.querySelector('span').textContent='群聊';tab.classList.add('group-nav');tab.setAttribute('aria-label','群聊');}
+    }
+    const staticTiles=[...taskBody.querySelectorAll('.task-tile:not(.linked-task-tile)')];
+    const planned=el('div','task-planned');
+    planCard.before(planned);
+    for(const n of taskBody.querySelectorAll('[data-name="任务 / 计划条目"]'))n.hidden=true;
+    staticTiles[2].classList.add('plan-index');
+    staticTiles.slice(0,2).forEach((tile,i)=>{
+      const id='demo-task-'+i;
+      legacyDetails.set(id,tile.onclick);tile.classList.add('legacy-active');tile.onclick=()=>openRecord(id);
+    });
+    for(const block of document.querySelectorAll('.map-block')){
+      const b=btn('',()=>openMap(),'family-map-entry');b.append(glyph('marker'),el('span','','语义地图'),el('small'),glyph('next'));
+      b.setAttribute('aria-label','打开家庭语义地图和成员动态');block.before(b);
+    }
+    const rows=[...document.querySelectorAll('.week-records li')];
+    [...seeds.values()].forEach((r,i)=>{
+      const row=rows[i];if(!row)return;
+      const b=btn('',()=>openRecord(r.id,null,true),'family-history-open');b.append(...row.childNodes,glyph('next'));row.append(b);
+      b.dataset.record=r.id;historyRows.set(r.id,b);
+    });
+    const memberInfo=document.querySelector('[data-node-id="94:392"]');
+    if(memberInfo)memberInfo.textContent='家庭成员可以共同编辑地图、讨论家务和调整共享任务。';
+    const membersCard=document.querySelector('[data-node-id="94:385"]');
+    if(membersCard)menuItem(membersCard,'协作成员','查看 ›',()=>openMembers());
+    const memberEntry=document.querySelector('[data-node-id="91:342"]');if(memberEntry)clickable(memberEntry,()=>openMembers());
+  }
+  function paint(){
+    renderFeed();
+    pendingCards.slice(0,2).forEach((card,i)=>{
+      const done=records.get(byCard.get(card.dataset.nodeId))?.done;
+      const pin=floor.querySelectorAll('.task-pin')[i];
+      if(pin)pin.hidden=!!done;
+    });
+    for(const p of document.querySelectorAll('.family-map-entry small'))p.textContent=mapStatus();
+    const keep=new Set();
+    for(const pin of pins.values()){
+      let b=floor.querySelector('[data-family-pin="'+pin.id+'"]');
+      if(!b){b=marker(pin,()=>editEntity('pin',pin.id,()=>openMap('marks')));floor.append(b);}
+      const [x,y]=pin.pos.split(',');b.style.left=(x/382*100)+'%';b.style.top=(y/480*100)+'%';b.title=pin.name;b.setAttribute('aria-label','标注：'+pin.name);keep.add(b);
+    }
+    for(const b of floor.querySelectorAll('[data-family-pin]'))if(!keep.has(b))b.remove();
+    for(const [id,b] of historyRows){
+      const r=records.get(id);b.closest('li').hidden=!r.done;b.querySelector('strong').textContent=r.name;b.setAttribute('aria-label','查看历史任务：'+r.name);
+      let note=b.querySelector('.family-history-note');
+      if(r.actor){if(!note){note=el('small','family-history-note');b.querySelector(':scope > div').append(note);}note.textContent='下次安排 · '+(r.nextPlan?Object.entries(r.nextPlan).map(([key,v])=>fieldValue(key,v)).join(' · '):r.rule||'沿用本次做法');}
+    }
+    const tiles=taskBody.querySelector('.task-tiles');
+    for(const n of tiles.querySelectorAll('.family-task-item'))n.remove();
+    const all=[...records.values()].sort((a,b)=>b.updated-a.updated);
+    const list=document.querySelector('.week-records');
+    list.querySelectorAll('.extra-finished').forEach(n=>n.remove());
+    const finished=all.filter(r=>r.done&&!r.historical&&!r.help);
+    for(const r of finished.slice().reverse()){
+      const li=el('li','extra-finished');li.append(cardButton(r));list.prepend(li);
+    }
+    const count=finished.length+all.filter(r=>r.historical&&r.done).length;
+    taskBody.querySelector('.completed-entry small').textContent=count+' 项　›';
+    list.parentNode.querySelector('.group-line small').textContent='已完成 '+count+' 项';
+    list.parentNode.querySelector('h2').textContent='完成记录';
+    list.previousElementSibling.hidden=true;
+    const help=taskBody.querySelector('.task-helps');
+    const helps=all.filter(r=>r.help);
+    help.replaceChildren(...helps.map(r=>cardButton(r)));
+    help.previousElementSibling.textContent='求助记录 · '+helps.length;
+    const planned=document.querySelector('.task-planned');
+    const scheduled=all.filter(r=>!r.done&&!r.help&&r.status==='未完成'&&!r.pending&&!r.waiting);
+    planned.replaceChildren(...scheduled.map(r=>cardButton(r)));
+    for(const r of all.filter(r=>!r.done&&!r.help&&!scheduled.includes(r))){
+      const b=btn('',()=>openRecord(r.id,null,true),'family-task-item');
+      const heading=el('span','task-card-heading');heading.append(el('strong','',r.name),el('small','task-card-state',status(r)));
+      const progress=el('span','task-card-progress'),bar=el('progress');bar.max=100;bar.value=r.progress||0;bar.setAttribute('aria-label',r.name+'进度');
+      progress.append(bar,el('small','',bar.value+'%'));
+      b.append(heading,el('span','task-card-description',r.rule||r.name),progress,el('small','',info(r)));
+      b.dataset.taskUpdated=String(r.updated);b.dataset.record=r.id;tiles.append(b);
+    }
+    sortTaskTiles();
+    if(taskSearchInput)taskSearchInput.dispatchEvent(new Event('input'));
+    filterFamilyTasks();
+    if(modal.open&&viewNode?.isConnected){updateView?.();updatePresence?.();}
+  }
+  function filterFamilyTasks(){
+    const term=taskSearchInput?.value.trim().toLowerCase()||'';
+    for(const b of taskBody.querySelectorAll('.family-task-item'))b.hidden=!b.textContent.toLowerCase().includes(term);
+    const plan=taskBody.querySelector('.plan-index'),planned=document.querySelector('.task-planned');
+    const count=planned.children.length+plans.length;
+    plan.querySelector('.task-card-description').textContent='待完成 '+count+' 项计划';
+    plan.hidden=!count||!(plan.textContent+planned.textContent+planCard.textContent).toLowerCase().includes(term);
+    const help=taskBody.querySelector('.task-helps');
+    for(const b of help.children)b.hidden=!b.textContent.toLowerCase().includes(term);
+    help.parentNode.hidden=!!term&&[...help.children].every(n=>n.hidden);
+    if(term&&!help.parentNode.hidden)help.parentNode.open=true;
+    const empty=taskBody.querySelector('.search-empty');
+    if(empty)empty.hidden=!!(term&&!help.parentNode.hidden)||[...taskBody.querySelector('.task-tiles').children].some(b=>!b.hidden&&!b.classList.contains('legacy-active'))||!taskBody.querySelector('.completed-entry').hidden||!taskBody.querySelector('.household-scenes').hidden;
+  }
+  function sortTaskTiles(){
+    const tiles=[...taskBody.querySelectorAll('.task-tiles>[data-task-updated]')];
+    tiles.sort((a,b)=>Number(b.dataset.taskUpdated)-Number(a.dataset.taskUpdated));
+    tiles.forEach((tile,index)=>tile.style.order=String(index-tiles.length));
+  }
+  function baseActivity(){
+    if(modal.open&&viewNode?.isConnected)return;
+    setActivity(current.startsWith('137:')?'查看家庭地图':helpIds.includes(current)?'查看家庭群聊':current==='153:385'?'查看任务':'浏览应用');
+  }
+  addEntrypoints();rebuild();identity();paint();renderConversations();
+  taskSearchInput?.addEventListener('input',filterFamilyTasks);
+  document.addEventListener('taskplanschange',sortTaskTiles);
+  for(const screen of screens)new MutationObserver(baseActivity).observe(screen,{attributes:true,attributeFilter:['class']});
+  modal.addEventListener('close',baseActivity);
+  if(network){poll();setInterval(()=>{if(!document.hidden||modal.open)poll();},1400);}
+  else{
+    localRead();
+    try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k?.startsWith(peerKey))continue;const p=JSON.parse(localStorage.getItem(k));if(p&&p.until>Date.now())readPeer(p);}}catch{}
+    if(bus)bus.onmessage=e=>{if(e.data.photoChanged)refreshPhotos();if(e.data.roster&&importRoster(e.data.roster)){identity();paint();}if(e.data.event)importEvents([e.data.event]);if(e.data.peer){readPeer(e.data.peer);notifyPresence();}};
+    addEventListener('storage',e=>{
+      try{if(e.key?.startsWith(photoKey))refreshPhotos();if(e.key?.startsWith(memberKey)&&e.newValue&&importRoster({[e.key.slice(memberKey.length)]:e.newValue})){identity();paint();}
+        if(e.key?.startsWith(eventKey)&&e.newValue){readRoster();importEvents([JSON.parse(e.newValue)]);}
+        if(e.key?.startsWith(peerKey)){if(e.newValue)readPeer(JSON.parse(e.newValue));else online.delete(e.key.slice(peerKey.length));notifyPresence();}}catch{}
+    });
+    baseActivity();pulseLocal();setInterval(()=>{if(!document.hidden)pulseLocal();else notifyPresence();},4500);
+    addEventListener('pagehide',()=>pulseLocal(true));
+  }
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(network)poll();else{localRead();pulseLocal();}}});
+})();
 </script>
 </body></html>
