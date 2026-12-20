@@ -1053,7 +1053,35 @@ body,button,input,select,textarea{font-family:-apple-system,BlinkMacSystemFont,"
 .apartment-model .robot-pov-indicator[hidden]{display:none}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-</head><body><div id="viewport"><svg class="symbols" aria-hidden="true"><defs>
+<style>
+#app .group-screen:not(.in-family) :is(.group-dock,.group-feed,.group-members,.leave-family),#app .in-family :is(.chat-index,[data-name=BottomNavigation]),body:has(#modal[open] .direct-chat-panel) #app .group-screen [data-name=BottomNavigation]{display:none!important}
+#app .group-screen:not(.in-family) .screen-content{margin-bottom:78px;background:white}
+#app .group-screen.in-family{--dock-height:calc(112px + env(safe-area-inset-bottom))}
+#app .group-screen.in-family:has(.dock-selection:not([hidden])){--dock-height:calc(118px + var(--preview-height,48px) + env(safe-area-inset-bottom))}
+#app .group-screen.in-family .group-dock{padding-bottom:env(safe-area-inset-bottom)}
+#app .group-screen .app-heading{width:100%;height:48px;min-height:48px;display:grid;grid-template-columns:76px 1fr 76px;align-items:center;padding:0 12px;border-bottom:1px solid var(--line)}
+#app .group-screen .app-heading h1{width:100%!important;justify-self:center;grid-area:1/2;text-align:center;font-size:17px;font-weight:600}
+#app .group-screen .leave-family{grid-area:1/1;display:flex;align-items:center;gap:2px;min-height:44px;border:0;background:none;color:#285a48;padding:0;font-size:15px}
+#app .group-screen .group-members{grid-area:1/3;justify-self:end}
+#app .chat-index{padding:0 16px}
+#app .chat-entry{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;background:white;width:100%;padding:18px 0;border:0;border-bottom:1px solid var(--line);text-align:left;color:var(--ink);cursor:pointer}
+#app .chat-entry:active{background:#f5f8f6}
+.chat-entry .entry-icon{display:grid;place-items:center;border-radius:16px;background:#cee3da;width:48px;height:48px;color:#285a48}
+.chat-entry .entry-icon svg{width:26px;height:26px}
+.chat-entry:last-child .entry-icon{background:#edf5f1}
+.chat-entry .entry-body{display:grid;gap:5px;min-width:0}
+.chat-entry strong{font-size:16px;font-weight:500}
+.chat-entry small{font-size:13px;color:#63756e;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.chat-entry .entry-side{display:grid;gap:6px;justify-items:end}
+.chat-entry time{font-size:12px;color:#74867e}
+.chat-entry .entry-side b{background:#d97642;color:white;border-radius:20px;font:12px/18px system-ui;min-width:18px;text-align:center}
+#modal[open]:has(.direct-chat-panel.personal-room){height:var(--phone-height)!important;max-height:var(--phone-height)!important;width:var(--phone-width)!important;top:var(--phone-top)!important;margin:0!important;border-radius:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#modal .personal-room header :is([data-close],button[aria-label="收起聊天"]){display:none!important}
+#modal .personal-room header{display:grid;grid-template-columns:44px 1fr 44px}
+#modal .personal-room header h2{text-align:center;font-size:17px}
+#modal .personal-room [data-back]{visibility:visible!important}
+#modal .personal-room .quick-privacy{display:none}
+</style></head><body><div id="viewport"><svg class="symbols" aria-hidden="true"><defs>
 <symbol id="washer" viewBox="0 0 24 24"><rect x="3" y="2" width="18" height="20" rx="3"/><path d="M3 7h18M6 4.5h2"/><circle cx="12" cy="14" r="4.8"/><path d="M8 14q2-2 4 0t4 0"/></symbol>
 <symbol id="done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m7.5 12 3 3 6-6"/></symbol>
 <symbol id="map" viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></symbol>
@@ -4172,8 +4200,8 @@ function openGuidanceChat(card,title,back){
     if(direct){
       if(!conversationMeta[id])registerDirectChat(card,answer,time);
       delete conversationMeta[id].draft;
-      modal.querySelector('h2').textContent='与小禾对话';
-      modal.querySelector('.chat-topic').textContent=conversationTitle(card);
+      if(!composer.closest('.personal-room'))modal.querySelector('h2').textContent='与小禾对话';
+      if(!composer.closest('.personal-room'))modal.querySelector('.chat-topic').textContent=conversationTitle(card);
     }else requests[id]={...requests[id],answer,done:false,updated:time};
     if(response.task)linkChatTask(card,response.task,answer,time);
     if(response.update)updateChatTask(card,response.update);
@@ -6478,7 +6506,7 @@ renderLinkedTaskCards();
       const last=list.at(-1),token=last?last.id+':'+last.updated+':'+last.seq:'';
       const changed=feed.dataset.last!==token;
       feed.dataset.last=token;
-      feed.replaceChildren(...list.map(groupMessage));
+      feed.replaceChildren(...list.map(groupMessage));screen.refreshIndex?.();
       if(!list.length)feed.append(el('p','family-muted',me?'有求助或家人分享任务时，卡片会出现在这里。':'正在连接家庭…'));
       if(screen.classList.contains('active')){
         if(follow||changed&&last?.lastActor===me)latest(feed);
@@ -6975,7 +7003,13 @@ renderLinkedTaskCards();
       const fields=createFields(f,task,text);
       await commit('assign',ref,fields);
       if(f.elements.remember?.checked){settings.habits||={};settings.habits[ref]={title:fields.name,answer:text};renderHabits();save();}
-      if(f.isConnected&&modal.open)await openRecord(ref);
+      if(f.closest('.personal-room')){
+        const id='chat-companion-'+me,time=Date.now();
+        if(!conversationMeta[id])registerDirectChat(directChatCard(id),text,time);
+        (chatHistory[id]||=[]).push({text,from:'user',time},{text:'已添加个人任务「'+fields.name+'」，可在任务页查看进度。',from:'robot',time});
+        save();renderConversations();
+        if(modal.open)openGuidanceChat(chatCards.get(id),'小禾',()=>document.querySelector('.active.group-screen')?.refreshIndex?.());
+      }else if(f.isConnected&&modal.open)await openRecord(ref);
     }catch(e){warn(e.message);}finally{delete f.dataset.sending;}
   };
   const previousEdit=editPlan;
@@ -7013,6 +7047,13 @@ renderLinkedTaskCards();
     if(choice&&!chatLinkedPlan(c)){
       const select=el('select','quick-privacy');select.name='privacy';select.innerHTML=privacyOptions;select.setAttribute('aria-label','新任务可见范围');
       choice.after(select);
+      if(c.dataset.nodeId==='chat-companion-'+me){
+        select.value='private';
+        const room=choice.closest('.direct-chat-panel');room.classList.add('personal-room');
+        room.querySelector('h2').textContent='小禾';
+        room.querySelector('.chat-topic').textContent='私人对话 · 新任务仅自己可见';
+        room.querySelector('[data-back]').hidden=false;
+      }
     }
   };
   openMapTask=async index=>{
@@ -7054,12 +7095,43 @@ renderLinkedTaskCards();
       onEnter();
       new MutationObserver(onEnter).observe(screen,{attributes:true,attributeFilter:['class']});
       const header=screen.querySelector('.app-heading'),title=header.querySelector('h1');
-      title.textContent='群聊';
+      title.textContent='聊天';
       const members=btn('',()=>openMembers(),'group-members');members.append(glyph('people'),document.createTextNode('成员'));
-      header.replaceChildren(title,members);
+      const index=el('div','chat-index');
+      function entry(label,icon,action){
+        const button=btn('',action,'chat-entry'),pic=el('span','entry-icon'),copy=el('span','entry-body'),side=el('span','entry-side');
+        pic.innerHTML=icon;copy.append(el('strong','',label),el('small'));side.append(el('time'),el('b'));
+        button.append(pic,copy,side);index.append(button);
+      }
+      function toggleGroup(open){
+        screen.classList.toggle('in-family',open);
+        title.textContent=open?'家庭群聊':'聊天';
+        if(open)latest(feed);else{refreshIndex();box.scrollTop=0;}
+        baseActivity();
+      }
+      function personalId(){return 'chat-companion-'+me}
+      function refreshIndex(){
+        const direct=chatHistory[personalId()]?.at(-1),all=[...records.values()].filter(r=>r.shared&&!r.private).sort((a,b)=>b.updated-a.updated);
+        const recent=all[0],count=all.filter(unread).length;
+        for(const [i,preview,time,n] of [[0,recent?people[recent.sender||recent.creator]+'：'+recent.name:'与家人一起安排家务',recent?.updated,count],[1,direct?.text||'和小禾私聊，安排个人任务',direct?.time,0]]){
+          const item=index.children[i];item.querySelector('small').textContent=preview;
+          item.querySelector('time').textContent=time?(new Date(time).toDateString()===new Date().toDateString()?stamp(time):day(time)):'';
+          const badge=item.querySelector('b');badge.hidden=!n;badge.textContent=n||'';
+        }
+      }
+      entry('家庭群聊',icon('people'),()=>toggleGroup(true));
+      entry('小禾',symbol('quick-chat-robot'),()=>{
+        if(!me)return warn('正在连接家庭');
+        const id=personalId();
+        openGuidanceChat(chatCards.get(id)||directChatCard(id),'小禾',refreshIndex);
+      });
+      const leave=btn('',()=>toggleGroup(false),'leave-family');leave.append(glyph('back'),'聊天');
+      header.replaceChildren(leave,title,members);box.prepend(index);
+      screen.refreshIndex=refreshIndex;refreshIndex();
+      modal.addEventListener('close',refreshIndex);
     }
     for(const tab of document.querySelectorAll('[data-name="Navigation item"]')){
-      if(tab.textContent.trim()==='对话'){tab.querySelector('span').textContent='群聊';tab.classList.add('group-nav');tab.setAttribute('aria-label','群聊');}
+      if(tab.textContent.trim()==='对话'){tab.querySelector('span').textContent='聊天';tab.classList.add('group-nav');tab.setAttribute('aria-label','聊天');}
     }
     const staticTiles=[...taskBody.querySelectorAll('.task-tile:not(.linked-task-tile)')];
     const planned=el('div','task-planned');
@@ -7161,7 +7233,7 @@ renderLinkedTaskCards();
   }
   function baseActivity(){
     if(modal.open&&viewNode?.isConnected)return;
-    setActivity(current.startsWith('137:')?'查看家庭地图':helpIds.includes(current)?'查看家庭群聊':current==='153:385'?'查看任务':'浏览应用');
+    setActivity(current.startsWith('137:')?'查看家庭地图':helpIds.includes(current)?(document.querySelector('.active.in-family')?'查看家庭群聊':'查看聊天列表'):current==='153:385'?'查看任务':'浏览应用');
   }
   addEntrypoints();rebuild();identity();paint();renderConversations();
   taskSearchInput?.addEventListener('input',filterFamilyTasks);
