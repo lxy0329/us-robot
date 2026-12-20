@@ -17,13 +17,16 @@ const directory = option('--data-dir', path.join(os.tmpdir(), 'xiaohe-family-' +
 const stateFile = path.join(directory, 'family.json');
 const htmlPath = path.join(__dirname, 'index.html');
 const seedPinIds = new Set(['pin-cups', 'pin-desk', 'pin-toys']);
+const remoteState=require('./remote/state.js');
+const remote=remoteState.create();
 const actionFields = {
+  remote:['action','version','text','scope','note','session'],
   message: ['text','to','targets'], share: [], assign: ['name','rule','text','owner','privacy','timing','room','question'],
   say:['text','card','targets','proposal','nameNext','roomNext','timingNext','ownerNext','reply'], confirm:['proposalId'], cancel:['proposalId'],
   ask:['question','owner'], finish:[], visibility:['privacy'], pause:[], reopen:[], start:[],
   pin: ['name', 'rule', 'pos'], task: ['name', 'rule']
 };
-const limits = {to:110,card:1,name: 48, rule: 500, pos: 12, text: 500, reply: 700, owner:110,privacy:10,timing:80,room:40,question:240,targets:1000,proposal:500,proposalId:110,nameNext:48,roomNext:40,timingNext:80,ownerNext:110};
+const limits = {action:20,version:110,session:110,scope:32,note:200,to:110,card:1,name: 48, rule: 500, pos: 12, text: 500, reply: 700, owner:110,privacy:10,timing:80,room:40,question:240,targets:1000,proposal:500,proposalId:110,nameNext:48,roomNext:40,timingNext:80,ownerNext:110};
 const views = new Set(['浏览应用', '查看家庭群聊', '查看家庭成员', '正在输入', '挑选任务记录',
   '查看任务记录', '查看语义地图', '正在编辑标注', '正在编辑任务', '查看家庭地图', '浏览对话', '查看任务']);
 const safeId = /^[a-zA-Z0-9_-]{1,110}$/;
@@ -53,6 +56,7 @@ function owns(lock,member,client){return lock?.actor===member&&lock.client===cli
 function active(ref){const l=leases.get(ref);return l?.until>Date.now()?l:null;}
 const proposes=f=>['proposal','nameNext','roomNext','timingNext','ownerNext'].some(key=>Object.hasOwn(f,key));
 function indexEvent(event) {
+  remote.apply(event);
   byId.set(event.id, event);
   const {ref,kind,fields:f}=event;
   if(kind==='assign')creators.set(ref,event.actor);
@@ -120,6 +124,7 @@ function valid(raw) {
   } else if (!/^demo-[a-z0-9-]+$/i.test(raw.ref) && !historyIds.has(raw.ref) && !(raw.ref.startsWith('group-') && versions.has(raw.ref))) return false;
   if(['share','finish','start','pause','reopen'].includes(raw.kind))return keys.length===0;
   if(raw.kind==='say')return !!fields.text&&(fields.card==='2'||!proposes(fields)||!proposals.has(raw.ref));
+  if(raw.kind==='remote')return (/^demo-task-[0-4]$/.test(raw.ref)||remoteState.helpRefs.has(raw.ref)||creators.has(raw.ref)||historyIds.has(raw.ref)) && typeof fields.version==='string';
   if(raw.kind==='ask')return !!fields.question;
   if(raw.kind==='visibility')return !!fields.privacy;
   if(['confirm','cancel'].includes(raw.kind))return !!fields.proposalId&&fields.proposalId===proposals.get(raw.ref);
@@ -134,7 +139,8 @@ function lanAddress() {
 const shareHost = lan ? lanAddress() : null;
 function delta(since,member) {
   const reset=since<lastVisibility;
-  return {reset,events:state.events.slice(reset?0:since).filter(e=>allowed(e.ref,member)&&(!e.fields.to||e.actor===member||e.fields.to===member)),
+  const privateRemote=remote.busy && !allowed(remote.busy,member) ? remote.task(remote.busy).stage : '';
+  return {reset,privateRemote,events:state.events.slice(reset?0:since).filter(e=>allowed(e.ref,member)&&(!e.fields.to||e.actor===member||e.fields.to===member)),
     cursor:state.events.length,roster:state.names};
 }
 async function handle(req,res) {
@@ -152,6 +158,11 @@ async function handle(req,res) {
     }
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});
     fs.createReadStream(htmlPath).on('error',()=>res.destroy()).pipe(res);return;
+  }
+  if(req.method==='GET' && /^\/remote\/((state|assist)\.js|assist\.css|(blocked|approaching|wardrobe)\.jpg)$/.test(url.pathname)){
+    const type={js:'text/javascript',css:'text/css',jpg:'image/jpeg'}[url.pathname.split('.').pop()];
+    res.writeHead(200,{'Content-Type':type});
+    fs.createReadStream(path.join(__dirname,url.pathname)).on('error',()=>res.destroy()).pipe(res);return;
   }
   const addingMember=url.pathname==='/api/family/members';
   const avatarUpload=url.pathname==='/api/family/avatar'&&req.method==='POST';
@@ -218,7 +229,9 @@ async function handle(req,res) {
     json(res,200,delta(since,member));return;
   }
   if(!valid(raw)){json(res,400,{error:'请检查名称、内容和位置信息。'});return;}
-  if(!['pin','assign','message'].includes(raw.kind)&&!owns(active(raw.ref),member,raw.client)){
+  const issue=remote.check(raw,member);
+  if(issue){json(res,409,{...delta(since,member),error:issue});return;}
+  if(!['pin','assign','message','remote'].includes(raw.kind)&&!owns(active(raw.ref),member,raw.client)){
     json(res,423,{error:'操作已结束，请重新打开卡片。'});return;
   }
   if(raw.kind==='visibility'&&creators.get(raw.ref)!==member){json(res,403,{error:'仅创建者可更改可见范围。'});return;}

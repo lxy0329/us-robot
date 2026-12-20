@@ -253,7 +253,7 @@ body{display:grid;place-content:center}
 .screen.with-tabs [data-name="Navigation item"][aria-current="page"]{background:var(--mint);color:#193b2d}
 .screen-content:has(.map-focus){z-index:7}
 .screen [data-name="Task filters"] [data-name="Segment"][style*="background:"]{background:var(--mint)!important}
-.current .primary,dialog button:not(.secondary):not([data-back]):not([data-close]),.chat-resume{background:var(--mint);color:#173a2c}
+.current .primary,dialog:where(:not(.ra)) button:not(.secondary):not([data-back]):not([data-close]),.chat-resume{background:var(--mint);color:#173a2c}
 .help-choices button,.plan-tools button,.map-tools button,.chat-avatar,.handoff-status,.chat-row.from-user p{background:var(--mint-tint);color:var(--ink)}
 .chat-row.from-user p{border-color:var(--mint)}
 .screen [data-name="设置内容"],.child-page .page-body{filter:none}
@@ -1204,7 +1204,7 @@ body,button,input,select,textarea{font-family:-apple-system,BlinkMacSystemFont,"
 #app .in-family .group-feed:has([data-pending-mention]){padding-bottom:50px}
 #app .group-dock .mention-jump[hidden],#app .group-dock:has(.mention-jump:not([hidden])) .jump-latest{display:none!important}
 
-</style></head><body><div id="viewport"><svg class="symbols" aria-hidden="true"><defs>
+</style><link rel="stylesheet" href="remote/assist.css"></head><body><div id="viewport"><svg class="symbols" aria-hidden="true"><defs>
 <symbol id="washer" viewBox="0 0 24 24"><rect x="3" y="2" width="18" height="20" rx="3"/><path d="M3 7h18M6 4.5h2"/><circle cx="12" cy="14" r="4.8"/><path d="M8 14q2-2 4 0t4 0"/></symbol>
 <symbol id="done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m7.5 12 3 3 6-6"/></symbol>
 <symbol id="map" viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></symbol>
@@ -5076,7 +5076,7 @@ function renderConversations(){
     const count=[...chatCards].filter(([id,card])=>!pendingCards.includes(card)&&!conversationMeta[id].deleted&&isStoredChat(id)).length;
     panel.querySelector('.archive-trigger').textContent='归档记录 · '+count+' 条　›';
     const progress=panel.querySelector('.handoff-center');
-    if(progress)progress.textContent='遥操进度 · '+Object.keys(handoffs).length+' 条　›';
+    if(progress)progress.textContent='遥操申请与记录　›';
   }
 }
 function openChatArchive(){
@@ -6024,6 +6024,8 @@ renderLinkedTaskCards();
 </script>
 <!-- Family collaboration is kept inline so the downloaded demo also works offline. -->
 
+<script src="remote/state.js"></script>
+<script src="remote/assist.js"></script>
 <script id="family-collaboration">
 (() => {
   'use strict';
@@ -6136,6 +6138,8 @@ renderLinkedTaskCards();
     byCard.set(key,id);
     initial.set(id,{id,card,name:sourceTitle(card),question:originalProblem(card),room:sample?.[3]||['客厅','卧室','书房','书房','玄关'][i],owner,creator:owner||'cathy',shared:true,rule:sample?.[6]||'',done:!!sample?.[7],help:true});
   }
+  initial.set(RemoteState.example,{id:RemoteState.example,name:'收纳卧室毛巾',room:'卧室',rule:'把叠好的干毛巾放到衣柜里。',creator:'cathy',shared:false,status:'进行中',progress:55});
+  let remote=RemoteState.create(),privateRemote='';
   const readable=r=>r&&(!r.private||r.creator===me);
   function line(r,actor,text,time){if(text)r.log.push({actor,text,time});}
   function question(r,text,owner,time,token){
@@ -6192,6 +6196,7 @@ renderLinkedTaskCards();
     }else recordExecution(r,t,'已加入待执行队列'+(r.timing?' · '+r.timing:''));
   }
   function rebuild(){
+    remote=RemoteState.create();
     pins.clear();records.clear();versions.clear();
     for(const p of seedPins)pins.set(p.id,{...p});
     let offset=0;
@@ -6226,6 +6231,7 @@ renderLinkedTaskCards();
     ordered=[...events.values()].sort((a,b)=>a.seq-b.seq||a.id.localeCompare(b.id));
     for(const e of ordered){
       const f=e.fields,who=e.actor,t=e.time;
+      remote.apply(e);
       if(e.kind==='pin'){
         const before=pins.get(e.ref),item={...before,...f,id:e.ref,actor:who,updated:t};
         const ver=versions.get(e.ref)||{};
@@ -6261,6 +6267,14 @@ renderLinkedTaskCards();
       }
       if(e.kind==='share'){r.mentions=[];r.shared=true;r.sender=who;line(r,who,'分享了这条记录。',t);}
       if(e.kind==='task'){r.deployed=true;Object.assign(r,f);r.shared=true;r.sender=who;r.actor=who;line(r,who,'更新了要求 · '+r.rule,t);}
+      if(e.kind==='remote'){
+        const action=f.action;
+        if(['declined','withdrawn','stopped'].includes(action)&&!r.help&&r.status!=='已暂停'){
+          r.beforePause=r.status;r.status='已暂停';
+        }
+        const label=action==='note'?'给协助员留言':RemoteState.titles[action];
+        recordExecution(r,t,people[who]+' · '+label);
+      }
       if(e.kind==='ask')question(r,f.question,f.owner,t,e.id);
       if(e.kind==='pause'&&!r.done){r.beforePause=r.status;r.status='已暂停';line(r,who,'暂停执行',t);}
       if(e.kind==='start'&&!r.done){r.deployed=true;
@@ -6305,6 +6319,7 @@ renderLinkedTaskCards();
   }
   function absorb(data){
     if(data.cursor<cursor)return;
+    if(privateRemote!==(data.privateRemote||'')){privateRemote=data.privateRemote||'';assist.refresh();}
     if(data.reset){events.clear();if(!data.events.length){rebuild();paint();}}
     importEvents(data.events);cursor=data.cursor;
   }
@@ -6400,13 +6415,14 @@ renderLinkedTaskCards();
         catch{throw Error('暂时无法连接家庭，内容已保留，请重试。');}
         const data=await response.json();
         if(importRoster(data.roster))identity();
-        if(response.status===409){importEvents(data.events||[]);throw conflict();}
+        if(response.status===409){absorb(data);if(data.error)throw Error(data.error);throw conflict();}
         if(!response.ok)throw Error(data.error||'发送失败，请重试。');
         absorb(data);connected=true;
       }else{
         const write=()=>{
           localRead();if(events.has(op.id))return;
-          if(!['assign','pin','message'].includes(kind)){
+          const issue=remote.check(op,me);if(issue)throw Error(issue);
+          if(!['assign','pin','message','remote'].includes(kind)){
             const l=JSON.parse(localStorage.getItem(lockKey(ref))||'null');
             if(l?.client!==client||l.until<=Date.now()||!records.has(ref))throw Error(busy(l?.actor));
           }
@@ -6555,6 +6571,8 @@ renderLinkedTaskCards();
     updatePresence=refresh;updateView=refresh;refresh();
   }
   function status(r){
+    const stage=remote.task(r.id).stage;
+    if(!r.done&&(RemoteState.active(stage)||stage==='suggested'))return stage==='suggested'?'等待协助确认':RemoteState.titles[stage];
     return r.done?(r.help?'已解决':'已完成'):r.pending?'待确认':r.waiting?'待回复':r.status||'进行中';
   }
   const seenKey=r=>prefix+'read:'+me+':'+r.id;
@@ -7039,11 +7057,12 @@ if(!draftNote)dock.querySelector('.speech-status').hidden=true;
         const row=el('div');row.append(el('small','',key),el('span','',value));rows.append(row);
       }
       body.append(rows);
+      assist.detail(r,body);
       const actions=el('div','detail-actions');body.append(actions);
       const chat=()=>thread(id,undefined,true);
       actions.append(btn('查看任务对话',chat));
       if(r.done&&!r.help&&!r.pending)actions.append(btn('继续任务',async()=>{try{await commit('reopen',id,{});}catch(err){warn(err.message);}},'family-primary'));
-      if(!r.done&&!r.pending)actions.append(btn(r.help?'标记已解决':'标记完成',async e=>{
+      if(!r.done&&!r.pending&&!RemoteState.active(remote.task(id).stage))actions.append(btn(r.help?'标记已解决':'标记完成',async e=>{
         e.currentTarget.disabled=true;
         try{await commit('finish',id,{});}catch(err){draw();warn(err.message);}
       },'family-primary'));
@@ -7536,6 +7555,7 @@ if(!draftNote)dock.querySelector('.speech-status').hidden=true;
     const memberEntry=document.querySelector('[data-node-id="91:342"]');if(memberEntry)clickable(memberEntry,()=>openMembers());
   }
   function paint(){
+    assist.refresh();
     renderFeed();
     pendingCards.slice(0,2).forEach((card,i)=>{
       const done=records.get(byCard.get(card.dataset.nodeId))?.done;
@@ -7612,7 +7632,20 @@ if(!draftNote)dock.querySelector('.speech-status').hidden=true;
     if(modal.open&&viewNode?.isConnected)return;
     setActivity(current.startsWith('137:')?'查看家庭地图':helpIds.includes(current)?(document.querySelector('.active.in-family')?'查看家庭群聊':'查看聊天列表'):current==='153:385'?'查看任务':'浏览应用');
   }
+  const assist=mountRemoteAssistance({
+    state:()=>remote,privateStage:()=>privateRemote,member:()=>me,people,records,taskBody,
+    send:(ref,fields)=>commit('remote',ref,fields),
+    guide:id=>held===id?thread(id,undefined,true):openRecord(id),
+    scene:r=>{
+      const match=cameraScenes.find(([,pattern])=>pattern.test(r.name));
+      return match&&prototypeMedia['robot-view-'+match[0]];
+    },
+    archive:openHandoffCenter,hasArchive:()=>!!Object.keys(handoffs).length
+  });
+  // Keep existing chat controls. Only change the destination when a remote action is chosen.
+  openHandoff=card=>assist.open(byCard.get(card.dataset.nodeId)||card.dataset.nodeId);
   addEntrypoints();rebuild();identity();paint();renderConversations();
+  for(const button of taskBody.querySelectorAll('.handoff-center'))button.onclick=assist.hub;
   taskSearchInput?.addEventListener('input',filterFamilyTasks);
   document.addEventListener('taskplanschange',sortTaskTiles);
   for(const screen of screens)new MutationObserver(baseActivity).observe(screen,{attributes:true,attributeFilter:['class']});
